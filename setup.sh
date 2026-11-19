@@ -73,7 +73,7 @@ clone_repo() {
   fi
 }
 
-mkdir -p "$HOME/Projects/Github" "$HOME/Projects/Personal" "$HOME/Projects/Institucional"
+mkdir -p "$HOME/Projects/Github" "$HOME/Projects/Personal"
 
 clone_repo Github/agent-skills       https://github.com/vercel-labs/agent-skills
 clone_repo Github/claude-code-stats  https://github.com/AeternaLabsHQ/claude-code-stats
@@ -82,7 +82,6 @@ clone_repo Github/gstack             https://github.com/garrytan/gstack
 clone_repo Github/humanlayer-skills  https://github.com/humanlayer/skills
 clone_repo Github/pixijs-skills      https://github.com/pixijs/pixijs-skills
 
-clone_repo Institucional/claude-skills    git@github.com:fintechworks/claude-skills.git
 clone_repo Personal/agent-file-stash          https://github.com/atilio-ts/agent-file-stash
 clone_repo Personal/claude-skills             https://github.com/atilio-ts/claude-skills
 clone_repo Personal/dev-setup                 https://github.com/atilio-ts/dev-setup

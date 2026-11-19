@@ -128,7 +128,6 @@
     "context-mode:ctx-insight": "off",
     "token-optimizer:quick": "off",
     "readme-generator": "off",
-    "scaffold-feature": "off",
     "web-design-guidelines": "off"
   },
   "hooks": {

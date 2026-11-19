@@ -1462,10 +1462,15 @@ If a tool is not installed, its hook is a no-op.
 **Personal skills** — stored at https://github.com/atilio-ts/claude-skills, cloned to
 `~/Projects/Personal/claude-skills/` and symlinked into `~/.claude/skills/`:
 
+- `claude-docs` — creates or audits a project's Claude Code docs (`.vscode/CLAUDE.md` index + `.vscode/docs/`)
 - `commit-message` — generates conventional commit messages reading git diff and project history
 - `custom-init` — bootstraps a new project with file-stash + code-review-graph
 - `estimate` — technical analysis and effort estimation (Spanish/English)
+- `new-skill` — creates or updates a skill following the repo's conventions
 - `readme-generator` — generates README files from project context
+- `reporte-proyecto` — weekly project status update (Resumen, Avances, Problemas, Próximos Pasos)
+- `rewrite-commits` — rewrites date and/or message of existing commits via git plumbing
+- `update-versions` — updates a project to the latest stable versions of everything it pins
 - `timesheet` — generates Clockify-format timesheet entries for a day/week/range from Claude Code and omp conversations, git changes or queries (English/Spanish, max 3h per task); ships `scripts/sessions.py`, installed with the skill folder symlink
 - `comment-story` — writes follow-up comments for Jira tasks as short plain-language paragraphs
 - `user-story` — writes user stories and Jira tasks
@@ -1493,8 +1498,8 @@ claude plugin install ponytail@ponytail
 
 # 2. Personal skills (clone repo and create symlinks)
 git clone https://github.com/atilio-ts/claude-skills ~/Projects/Personal/claude-skills
-for skill in commit-message custom-init estimate readme-generator comment-story timesheet user-story; do
-  ln -sf ~/Projects/Personal/claude-skills/$skill ~/.claude/skills/$skill
+for skill in ~/Projects/Personal/claude-skills/*/; do
+  [ -f "$skill/SKILL.md" ] && ln -sfn "${skill%/}" ~/.claude/skills/"$(basename "$skill")"
 done
 
 # 3. dev-setup global skills (symlink from this repo — content lives only here)
@@ -1508,13 +1513,9 @@ done
 
 #### Optional skills (install on demand)
 
-Not installed by `setup.sh` or the block above: each linked skill adds its description to every session. `setup.sh` only clones `fintechworks/claude-skills` (needs repo access). Run only the lines you need, then rerun `apply.sh`:
+Not installed by `setup.sh` or the block above: each linked skill adds its description to every session. Run only the lines you need, then rerun `apply.sh`:
 
 ```bash
-# Team skills
-ln -sfn ~/Projects/Institucional/claude-skills/dev-workflow/tdd ~/.claude/skills/tdd
-ln -sfn ~/Projects/Institucional/claude-skills/dev-workflow/sec-audit ~/.claude/skills/sec-audit
-
 # Skills CLI skills (installed to ~/.agents/skills, recorded in ~/.agents/.skill-lock.json)
 npx -y skills add vercel-labs/agent-skills -g -y -s vercel-react-best-practices
 npx -y skills add vercel-labs/skills -g -y -s find-skills
