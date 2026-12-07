@@ -7,10 +7,14 @@
 [ -d "$HOME/.file-stash" ] || exit 0
 
 input=$(cat)
+# Subagents get no nudges: they can't afford the extra round-trip and may lack the MCP tools
+[ -n "$(echo "$input" | jq -r '.agent_id // empty')" ] && exit 0
 tool=$(echo "$input" | jq -r '.tool_name // empty')
 file_path=$(echo "$input" | jq -r '.tool_input.file_path // empty')
 session_id=$(echo "$input" | jq -r '.session_id // "default"')
 [ -z "$file_path" ] && exit 0
+# filestash only serves paths under $HOME, so scratchpad and /tmp reads go straight through
+case "$file_path" in "$HOME"/*) ;; *) exit 0 ;; esac
 
 state_file="/tmp/claude-filestash-guard-${session_id}.txt"
 touch "$state_file"

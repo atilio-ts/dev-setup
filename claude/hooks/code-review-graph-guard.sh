@@ -7,6 +7,8 @@
 # at its root — avoids the $HOME false positive (global ~/.code-review-graph isn't a project graph).
 
 input=$(cat)
+# Subagents get no nudges: they can't afford the extra round-trip and may lack the MCP tools
+[ -n "$(echo "$input" | jq -r '.agent_id // empty')" ] && exit 0
 cwd=$(echo "$input" | jq -r '.cwd // empty')
 [ -z "$cwd" ] && cwd="$PWD"
 tool=$(echo "$input" | jq -r '.tool_name // empty')
