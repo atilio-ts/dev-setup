@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Forces code-review-graph first when the current repo has a real database.
-# Glob/Grep: always blocked. Bash rg/fd/find/ag: blocked until a code-review-graph tool
+# Glob/Grep: always blocked in the main session (subagents are exempt). Bash rg/fd/find/ag: blocked until a code-review-graph tool
 # has been used this session (code-review-graph-mark.sh records it), unless every absolute/~ path
 # in the command points outside the repo.
 # Only fires for an actual git repo with .code-review-graph (or .vscode/code-review-graph)

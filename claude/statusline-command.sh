@@ -72,7 +72,7 @@ five_h=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty'
 if [ -n "$five_h" ]; then
   reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
   reset_str=""
-  [ -n "$reset" ] && reset_str=" ↻$(date -r "${reset%.*}" +%H:%M)"
+  [ -n "$reset" ] && reset_str=" ↻$(date -r "${reset%.*}" +%H:%M 2>/dev/null)"
   q_str="${q_str}${sep}⏱ 5h: $(printf "%.0f" "$five_h")%${reset_str}"
 fi
 week=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
