@@ -67,6 +67,17 @@ if [ -n "$q_score" ]; then
   q_str="${sep}◎ ctxQ: ${q_int}"
 fi
 
+# Plan limits (only present for subscription accounts, after the first response)
+five_h=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
+if [ -n "$five_h" ]; then
+  reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
+  reset_str=""
+  [ -n "$reset" ] && reset_str=" ↻$(date -r "${reset%.*}" +%H:%M)"
+  q_str="${q_str}${sep}⏱ 5h: $(printf "%.0f" "$five_h")%${reset_str}"
+fi
+week=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
+[ -n "$week" ] && q_str="${q_str}${sep}7d: $(printf "%.0f" "$week")%"
+
 cm_bin=$(ls -d "$HOME"/.claude/plugins/cache/context-mode/context-mode/*/bin/statusline.mjs 2>/dev/null | sort -V | tail -1)
 if [ -n "$cm_bin" ]; then
   cm_out=$(echo "$input" | node "$cm_bin" 2>/dev/null)
