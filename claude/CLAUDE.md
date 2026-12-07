@@ -30,6 +30,7 @@ At the start of every conversation, if the project has no `.claude/CLAUDE.md` (t
 - When asked to review code, DEFAULT to producing a documented issue list — do NOT apply fixes unless explicitly told to
 - When asked to fix a specific list of bugs, fix ONLY those bugs — do not propose tangential migrations or refactors
 - If unsure whether to fix or just list, ASK before invoking any edit tools
+- Once the user approves a plan or says to proceed, run every step to the end without asking between steps. Stop only for a commit/push, a destructive command, a real change of scope, or a decision the plan did not settle. Report once at the end.
 
 ## Commit Workflow
 
@@ -37,7 +38,14 @@ At the start of every conversation, if the project has no `.claude/CLAUDE.md` (t
 - Do not repeat the same line or bullet across the commit message — consolidate related changes
 - Check `git log -5 --oneline` to match the user's existing commit style before writing new messages
 - ALWAYS use the `commit-message` skill to draft commit messages — never hand-write one ad hoc
+- Before proposing any commit, run the `reviewer` agent on the staged diff and show its findings next to the proposed message. Fix nothing it reports without the user's ok
 - In any repo: NEVER commit or push without the user's explicit authorization for that specific commit/push — a prior approval does not carry over to the next one, ask every time
+
+## Agents
+
+- Delegate instead of doing it inline: build/tests → `tester`, an approved plan step → `implementer`, emails → `email-writer`, Jira/chat drafts → `scribe`, logs or prod incidents → `incident-analyst`, questions about another system → `system-expert`, doc drift → `docs-keeper`, hours → `timekeeper`
+- Run independent agents in the background and in parallel; the main session plans, routes and reports
+- Legacy-to-modern migrations use the `modernize-feature` flow and its agents, reading the repo's `.vscode/docs/migration-guide.md`
 
 ## File Editing Safety
 
@@ -51,7 +59,6 @@ At the start of every conversation, if the project has no `.claude/CLAUDE.md` (t
 - Prefer editing over rewriting whole files.
 - Do not re-read files you have already read unless the file may have changed.
 - Skip files over 100KB unless explicitly required.
-- Suggest running `/usage` when a session is running long to monitor cost and cache ratio.
 - Recommend starting a new session when switching to an unrelated task.
 - No sycophantic openers or closing fluff.
 - User instructions always override everything in this file.
