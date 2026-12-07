@@ -88,6 +88,32 @@ NEW_PATCHED = '''    # Prefer git ls-files for tracked files
 
     for rel_path in candidates:'''
 
+# 2.4+: file discovery moved to _inventory_candidates(), which returns the list.
+ANCHOR_V24 = '''        ]
+    return candidates
+
+
+def _keep_candidate('''
+
+PATCHED_V24 = '''        ]
+    # Extra doc directories that commonly live outside git tracking (.vscode/
+    # project docs, temporary/ scratch notes): always walked and merged in.
+    EXTRA_DOC_DIRS = (".vscode", "temporary")
+    tracked_set = set(candidates)
+    for extra_dir_name in EXTRA_DOC_DIRS:
+        extra_dir = repo_root / extra_dir_name
+        if extra_dir.is_dir():
+            for p in extra_dir.rglob("*"):
+                if p.is_file():
+                    rel = str(p.relative_to(repo_root))
+                    if rel not in tracked_set:
+                        candidates.append(rel)
+                        tracked_set.add(rel)
+    return candidates
+
+
+def _keep_candidate('''
+
 
 def main() -> int:
     if len(sys.argv) != 2:
@@ -115,6 +141,11 @@ def main() -> int:
             return 1
         target.write_text(text.replace(OLD_PATCHED, NEW_PATCHED, 1), encoding="utf-8")
         print(f"upgraded (.vscode-only -> .vscode+temporary): {target}")
+        return 0
+
+    if ORIGINAL_ANCHOR not in text and text.count(ANCHOR_V24) == 1:
+        target.write_text(text.replace(ANCHOR_V24, PATCHED_V24, 1), encoding="utf-8")
+        print(f"patched (2.4+): {target}")
         return 0
 
     if ORIGINAL_ANCHOR not in text:
