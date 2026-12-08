@@ -378,6 +378,10 @@ if command -v claude &>/dev/null; then
   claude mcp add --scope user code-review-graph -- "$HOME/.local/bin/code-review-graph" serve
   ok "code-review-graph MCP registered"
 
+  claude mcp remove atlassian -s user >/dev/null 2>&1 || true
+  claude mcp add --scope user --transport http atlassian https://mcp.atlassian.com/v2/mcp
+  ok "atlassian MCP registered (authenticate with /mcp on first use)"
+
   if [ -n "${CONTEXT7_API_KEY:-}" ]; then
     claude mcp remove context7 -s user >/dev/null 2>&1 || true
     claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp --header "Authorization: Bearer $CONTEXT7_API_KEY"
