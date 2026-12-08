@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Forces code-review-graph first when the current repo has a real database.
-# Glob/Grep: always blocked in the main session (subagents are exempt). Bash rg/fd/find/ag: blocked until a code-review-graph tool
+# Glob/Grep: always blocked in the main session (subagents are exempt). Bash rg/grep/fd/find/ag: blocked until a code-review-graph tool
 # has been used this session (code-review-graph-mark.sh records it), unless every absolute/~ path
 # in the command points outside the repo.
 # Only fires for an actual git repo with .code-review-graph (or .vscode/code-review-graph)
@@ -32,8 +32,8 @@ if [ "$tool" = "Bash" ]; then
   [ "$outside" -eq 1 ] && exit 0
   source "$(dirname "$0")/strip-quoted.sh"
   check=$(strip_quoted "$cmd" | sed -E 's/(&&|\|\||;)/\n/g')
-  if echo "$check" | grep -qE '(^|[(`]|\$\()[[:space:]]*(rtk[[:space:]]+)?(rg|fd|fdfind|find|ag|ack)([[:space:]]|$)'; then
-    echo "Bloqueado: este repo tiene code-review-graph. Consulta primero mcp__code-review-graph__semantic_search_nodes_tool / query_graph_tool / get_impact_radius_tool; despues de usar una, rg/fd/find quedan permitidos en esta sesion." >&2
+  if echo "$check" | grep -qE '(^|[(`]|\$\()[[:space:]]*(rtk[[:space:]]+)?(rg|grep|egrep|fgrep|fd|fdfind|find|ag|ack)([[:space:]]|$)'; then
+    echo "Bloqueado: este repo tiene code-review-graph. Consulta primero mcp__code-review-graph__semantic_search_nodes_tool / query_graph_tool / get_impact_radius_tool; despues de usar una, rg/grep/find quedan permitidos en esta sesion." >&2
     exit 2
   fi
   exit 0

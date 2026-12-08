@@ -55,10 +55,9 @@ run $p pass 'curl -s https://api.x/v1 | python3 -m json.tool | head -30'
 run $p pass "curl -s https://api.x/v1 | python3 -c 'import sys,json;print(1)'"
 
 g=prefer-search-tools-guard.sh
-run $g block 'grep -r foo src'
+run $g pass 'grep -r foo src'
 run $g pass 'cat file | grep foo'
-run $g block 'cat file | grep -r foo src'
-run $g block 'git log | xargs grep foo'
+run $g pass 'git log | xargs grep foo'
 run $g block 'find / -name x'
 run $g pass 'git log --grep=fix'
 run $g pass 'rg foo src'
@@ -81,6 +80,8 @@ if true; then
   }
   crg block 'rg foo src'
   crg block 'fd Controller'
+  crg block 'grep -rn foo src'
+  crg pass 'git log | grep fix'
   crg pass 'git log | rg fix'
   crg pass 'rg foo ~/Projects/other-repo'
   crg pass 'rg foo /tmp/x'
