@@ -1393,6 +1393,7 @@ RTK is a CLI proxy that filters command output before it reaches Claude. A `PreT
 - `permissions.allow` — read-only tools, safe git commands (never `git commit`/`git push`: an allow rule skips the auto mode classifier, so the commit rule in `autoMode` would never run), `mkdir`, `wc`, writes under `.vscode/temporary/` (for background subagents), rtk, file-stash, context-mode and code-review-graph overview tools
 - `permissions.deny` — secrets (`~/.ssh`, `~/.aws`, `.env`, keys), history rewrites, discarding work, deleting refs, `rm -rf`, `sudo`, package publishing
 - `enableAllProjectMcpServers: false` — a project `.mcp.json` needs approval the first time
+- `deniedMcpServers` — claude.ai connectors not used from Claude Code (they stay on the web). Atlassian runs as a user-scope MCP on the v2 endpoint instead: `claude mcp add --transport http --scope user atlassian https://mcp.atlassian.com/v2/mcp`, then authenticate with `/mcp`
 - `autoMode` — generic environment rules for auto mode (production = anything named `prod`, protected IaC scopes, no commit/push without authorization, local dev containers are local work); no organization-specific hosts or paths
 - `attribution: false` — no Co-Authored-By trailer or PR footer
 - `hooks.*` — see below
