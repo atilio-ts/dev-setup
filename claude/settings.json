@@ -6,8 +6,6 @@
     "PONYTAIL_SUBAGENT_MATCHER": "general-purpose|^plan$|^fork$|^claude$|builder",
     "CTX_REPLACE_TRIGGER_BYTES": "16384",
     "TOKEN_OPTIMIZER_ARCHIVE_EXEMPT_TOOLS": "Bash,mcp__filestash__*,mcp__plugin_context-mode_*",
-    "SKILL_SOURCES": "~/Projects/Institucional/claude-skills:review,sec-audit,tdd,tester-pattern",
-    "SETUP_BACKLOG": "/Users/atilio/Projects/Personal/dev-setup/SETUP-BACKLOG.md",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "permissions": {
@@ -540,6 +538,9 @@
     },
     {
       "serverName": "claude.ai Atlassian Rovo"
+    },
+    {
+      "serverName": "claude.ai Claude Data"
     }
   ]
 }
