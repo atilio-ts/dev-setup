@@ -1,6 +1,6 @@
 # Developer Setup — Atilio Villalba
 
-> Last updated: 2026-10-29
+> Last updated: 2026-12-08
 > Goal: replicate this exact environment on a new macOS (Apple Silicon) machine from scratch.
 
 ---
@@ -1395,8 +1395,8 @@ RTK is a CLI proxy that filters command output before it reaches Claude. A `PreT
 - `enableAllProjectMcpServers: false` — a project `.mcp.json` needs approval the first time
 - `autoMode` — generic environment rules for auto mode (production = anything named `prod`, protected IaC scopes, no commit/push without authorization); no organization-specific hosts or paths
 - `hooks.*` — see below
-- `enabledPlugins` + `extraKnownMarketplaces` — caveman, ponytail, context-mode, token-optimizer, coderabbit
-- `model`, `advisorModel`, `env`, `skillOverrides`, `tui`, `autoCompactEnabled` — session behavior
+- `enabledPlugins` + `extraKnownMarketplaces` — caveman, ponytail, context-mode, token-optimizer
+- `model`, `advisorModel`, `env`, `skillOverrides`, `tui`, `autoCompactEnabled`, `feedbackDrafts: "off"` — session behavior
 - `cleanupPeriodDays: 1095` — keeps transcripts for 3 years (used by claude-code-stats)
 - `env.PONYTAIL_SUBAGENT_MATCHER` — ponytail rules only go to code-writing subagents, not to read-only ones like Explore
 
@@ -1411,12 +1411,12 @@ Shows model, context usage, session cost, total tokens, session duration and lin
 | Hook | Event | What it does |
 |---|---|---|
 | `pre-bash.sh` | PreToolUse — Bash | Blocks destructive commands (history rewrites, `rm -rf`, `sudo`, destructive SQL, `curl \| sh`) and shell readers (`cat`, `rg`, `cp`, ...) on `.env`, keys, `~/.ssh` and `~/.aws` |
-| `prefer-search-tools-guard.sh` | PreToolUse — Bash | Blocks `grep` and unbounded `find /`, pushing toward `rg` / `fd` |
+| `prefer-search-tools-guard.sh` | PreToolUse — Bash | Blocks `grep` over files and unbounded `find /`, pushing toward `rg` / `fd`; `grep` filtering a pipe passes |
 | `strip-quoted.sh` | helper | Removes quoted text and heredoc bodies, and splits chained commands, so the two guards above only check what actually runs |
 | `code-review-graph-guard.sh` | PreToolUse — Glob/Grep/Bash | Blocks Glob/Grep when the repo has a code-review-graph database; blocks Bash `rg`/`fd`/`find` until a graph tool has been used in the session, except when every absolute/`~` path in the command points outside the repo |
 | `code-review-graph-mark.sh` | PostToolUse — `mcp__code-review-graph__*` | Records that the graph was consulted, which unlocks Bash `rg`/`fd`/`find` for the session |
 | `context7-reminder.sh` | UserPromptSubmit | Injects a Context7 reminder when the prompt names a library/framework/SDK and asks a how-to/config/migration/version/API question |
-| `file-stash-guard.sh` | PreToolUse — Read | Denies the first Read of each file to force file-stash; the retry passes (needed before Edit) |
+| `file-stash-guard.sh` | PreToolUse — Read | Lets every Read through; the first full Read of each file adds a reminder to explore with file-stash |
 | `pre-websearch.sh` | PreToolUse — WebSearch | Asks for approval showing the query |
 | `post-edit-encoding.sh` | PostToolUse — Edit/Write | Warns if a file stops being UTF-8 (protects accents) |
 | `context-mode-cache-heal.mjs` | SessionStart | Re-links a broken context-mode plugin cache path |
@@ -1427,7 +1427,6 @@ Shows model, context usage, session cost, total tokens, session duration and lin
 
 `settings.json` also wires most hook events to tools installed independently of `setup.sh`:
 
-- `~/.pixel-agents/hooks/claude-hook.js` — Pixel Agents visualizer
 - `~/.config/iterm2/cc-status` — iTerm2 session status
 
 If a tool is not installed, its hook is a no-op.
@@ -1453,7 +1452,6 @@ If a tool is not installed, its hook is a no-op.
 
 | Plugin | Key | Skills |
 |--------|-----|--------|
-| coderabbit | `coderabbit@claude-plugins-official` | `autofix`, `code-review` |
 | context-mode | `context-mode@context-mode` | Context optimization and token savings |
 | token-optimizer | `token-optimizer@alexgreensh-token-optimizer` | Token usage tracking and auditing |
 | caveman | `caveman@caveman` | Terse response-compression persona |
@@ -1490,7 +1488,6 @@ If a tool is not installed, its hook is a no-op.
 
 ```bash
 # 1. Marketplace plugins (run inside Claude Code or via CLI)
-claude plugin install coderabbit@claude-plugins-official
 claude plugin install context-mode@context-mode
 claude plugin install token-optimizer@alexgreensh-token-optimizer
 claude plugin install caveman@caveman

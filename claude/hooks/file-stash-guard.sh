@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Nudges Read toward mcp__filestash__read_file for exploration, without breaking
 # the Edit tool (which requires a prior native Read on the same file).
-# First Read of a given path this session is denied; an immediate retry is allowed,
-# so an edit-bound Read still succeeds after one extra round-trip.
+# The first Read of a path this session goes through with a reminder; it is never denied.
 
 [ -d "$HOME/.file-stash" ] || exit 0
 
@@ -26,5 +25,5 @@ if grep -Fxq "$file_path" "$state_file" 2>/dev/null; then
 fi
 
 echo "$file_path" >> "$state_file"
-echo "Bloqueado (primer intento): usa mcp__filestash__read_file para exploracion de '$file_path'. Si vas a editar este archivo ahora, repite $tool y continua con Edit." >&2
-exit 2
+jq -n --arg p "$file_path" '{hookSpecificOutput:{hookEventName:"PreToolUse",additionalContext:("Si solo exploras \($p), usa mcp__filestash__read_file la proxima vez; Read nativo es solo para archivos que vas a editar.")}}'
+exit 0

@@ -1,7 +1,7 @@
 {
   "cleanupPeriodDays": 1095,
+  "syncClaudeAiSkills": false,
   "env": {
-    "CLAUDE_CODE_MAX_THINKING_TOKENS": "10000",
     "MAX_MCP_OUTPUT_TOKENS": "8192",
     "NO_UPDATE_NOTIFIER": "1",
     "PONYTAIL_SUBAGENT_MATCHER": "general-purpose|^plan$|^fork$|^claude$|builder",
@@ -127,13 +127,13 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "sonnet",
+  "model": "opus",
   "enableAllProjectMcpServers": false,
   "skillOverrides": {
-    "coderabbit:autofix": "off",
     "context-mode:ctx-insight": "off",
     "token-optimizer:quick": "off",
     "readme-generator": "off",
+    "scaffold-feature": "off",
     "web-design-guidelines": "off"
   },
   "hooks": {
@@ -145,16 +145,6 @@
             "command": "/Users/atilio/.config/iterm2/cc-status"
           }
         ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
       }
     ],
     "PermissionRequest": [
@@ -163,16 +153,6 @@
           {
             "type": "command",
             "command": "/Users/atilio/.config/iterm2/cc-status"
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
@@ -197,16 +177,6 @@
         ]
       },
       {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
         "matcher": "mcp__code-review-graph__.*",
         "hooks": [
           {
@@ -222,18 +192,6 @@
           {
             "type": "command",
             "command": "bash /Users/atilio/.claude/hooks/file-stash-mark.sh"
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
@@ -308,16 +266,6 @@
         ]
       },
       {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
         "matcher": "mcp__(filestash|agent-file-stash)__read_files?",
         "hooks": [
           {
@@ -333,16 +281,6 @@
           {
             "type": "command",
             "command": "/Users/atilio/.config/iterm2/cc-status"
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
@@ -375,16 +313,6 @@
         ]
       },
       {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      },
-      {
         "matcher": "clear|compact",
         "hooks": [
           {
@@ -402,16 +330,6 @@
             "command": "/Users/atilio/.config/iterm2/cc-status"
           }
         ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
       }
     ],
     "StopFailure": [
@@ -424,58 +342,12 @@
         ]
       }
     ],
-    "SubagentStart": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "SubagentStop": [
       {
         "hooks": [
           {
             "type": "command",
             "command": "/Users/atilio/.config/iterm2/cc-status"
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "TaskCompleted": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "TeammateIdle": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/Users/atilio/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
@@ -506,12 +378,10 @@
   },
   "enabledPlugins": {
     "caveman@caveman": true,
-    "coderabbit@claude-plugins-official": false,
     "ponytail@ponytail": true,
     "token-optimizer@alexgreensh-token-optimizer": true,
     "context-mode@context-mode": true,
     "typescript-lsp@claude-plugins-official": true,
-    "jdtls-lsp@claude-plugins-official": true,
     "postman@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
@@ -541,6 +411,7 @@
     }
   },
   "spinnerTipsEnabled": false,
+  "feedbackDrafts": "off",
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium"
@@ -550,6 +421,8 @@
   "autoUpdatesChannel": "stable",
   "tui": "fullscreen",
   "autoCompactEnabled": false,
+  "switchModelsOnFlag": true,
+  "autoContinueAtUsageLimit": true,
   "remoteControlAtStartup": false,
   "autoMode": {
     "soft_deny": [
@@ -566,6 +439,5 @@
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources, and anything tagged `prod` or `production`",
       "**Commits and pushes**: never commit or push without the user's explicit authorization for that specific commit/push, in any repository"
     ]
-  },
-  "syncClaudeAiSkills": false
+  }
 }

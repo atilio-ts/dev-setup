@@ -12,7 +12,11 @@ check=$(strip_quoted "$cmd")
 
 COMMAND_POSITION='(^|[|;&(`]|\$\()[[:space:]]*(sudo[[:space:]]+|xargs[[:space:]]+)?'
 
-if echo "$check" | grep -qE "${COMMAND_POSITION}(e|f)?grep([[:space:]]|$)"; then
+# grep filtering a pipe is fine; grep over files/directories is pushed to rg
+GREP_STANDALONE='(^|[;&(`]|\$\()[[:space:]]*(sudo[[:space:]]+|xargs[[:space:]]+)?(e|f)?grep([[:space:]]|$)'
+GREP_PIPED_ON_FILES='\|[[:space:]]*((sudo|xargs)[[:space:]]+(e|f)?grep([[:space:]]|$)|(e|f)?grep([[:space:]][^|;&]*)?[[:space:]]-[a-zA-Z]*[rR])'
+
+if echo "$check" | grep -qE "$GREP_STANDALONE" || echo "$check" | grep -qE "$GREP_PIPED_ON_FILES"; then
   echo "Bloqueado: usa rg (ripgrep) en vez de grep -- mismo resultado, mejor rendimiento, respeta .gitignore. Comando: $cmd" >&2
   exit 2
 fi

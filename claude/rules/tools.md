@@ -23,7 +23,7 @@ When `.code-review-graph/` or `.vscode/code-review-graph/` exists in a project, 
 
 ## Model routing
 
-Default subagents to `model="haiku"` unless the task needs multi-file reasoning (Sonnet) or architecture decisions (Opus).
+Default subagents to `model="sonnet"`. Use `model="haiku"` only for pure lookups (find a file, list usages, fetch a page) and `model="opus"` only for architecture decisions. Always pass `model` explicitly: without it, `general-purpose` inherits the main session's model.
 
 ## Tool priority: reading and search
 

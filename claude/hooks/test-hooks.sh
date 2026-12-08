@@ -42,7 +42,8 @@ run $p pass $'cat > doc.md <<\'EOF\'\ncat .env\nEOF'
 
 g=prefer-search-tools-guard.sh
 run $g block 'grep -r foo src'
-run $g block 'cat file | grep foo'
+run $g allow 'cat file | grep foo'
+run $g block 'cat file | grep -r foo src'
 run $g block 'git log | xargs grep foo'
 run $g block 'find / -name x'
 run $g pass 'git log --grep=fix'
