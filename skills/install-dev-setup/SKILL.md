@@ -92,6 +92,17 @@ sed -i '' "s|\\\$HOME|/Users/$UNAME|g" "$HOME/.claude/settings.json"
 grep -c "/Users/$UNAME" "$HOME/.claude/settings.json" && echo "paths updated"
 ```
 
+### Machine-only env vars
+
+The repo copy of `settings.json` leaves out two optional `env` keys because they name local folders. Add them to `~/.claude/settings.json` only if they apply to this machine:
+
+```json
+"SKILL_SOURCES": "~/path/to/team-skills:skill-a,skill-b",
+"SETUP_BACKLOG": "/Users/<user>/Projects/Personal/dev-setup/SETUP-BACKLOG.md"
+```
+
+Without them, `/custom-init` links only the personal skills and `/setup-backlog` writes to `~/.claude/setup-backlog.md`.
+
 ## Step 5 — Manual: authenticate CLI tools
 
 Run these sequentially (each requires interactive login):
@@ -287,7 +298,7 @@ Present a final summary: what's configured, what still needs manual attention.
 
 ## Notes
 
-- **mise**: Used for all runtime version management — Node, Java, and Python. No jenv or fnm on this machine.
+- **mise**: Default runtime version manager — Node, Java, and Python. The primary machine uses jenv + fnm instead (see `DEV_SETUP.md`).
 - **Agents**: No custom agents are installed. The `~/.claude/agents/` directory should be empty.
 - **Plugins**: 5 active plugins: `coderabbit`, `context-mode`, `token-optimizer`, `caveman`, `ponytail`. No ECC or fullstack-dev-skills.
 - **Hooks**: 8 hooks total — `pre-bash.sh` (safety guards), `pre-websearch.sh` (search guard), `post-edit-encoding.sh` (encoding check), `context-mode-cache-heal.mjs` (SessionStart, fixes plugin cache path bug), `code-review-graph-guard.sh` (nudges toward code-review-graph over Glob/Grep), `file-stash-guard.sh` (nudges toward file-stash reads), `prefer-search-tools-guard.sh` (nudges toward rg/fd over grep/find), `session-start-tool-reminders.sh` (SessionStart, prints tool-priority reminders). `settings.json` additionally wires `pixel-agents`/iTerm2 integrations — see "Verify hooks are executable" above.

@@ -76,11 +76,16 @@ done
 diff <(jq -S . "$HOME/.claude/settings.json") <(jq -S . "$REPO/claude/settings.json") > /dev/null && echo "[ok] settings.json" || echo "[DIFF] settings.json"
 ```
 
-Before committing, confirm `claude/settings.json` has no organization-specific hosts, paths, or credentials (this repo is public):
+Before committing, confirm nothing staged carries organization-specific hosts, the username, or credentials (this repo is public). Run it over the whole staged diff, not only `claude/settings.json`:
 
 ```bash
-rg -n -i '\.corp\.|\.internal\b|\.elb\.|amazonaws\.com|ghp_|ctx7sk|sk-ant-|Bearer ' "$HOME/Projects/Personal/dev-setup/claude/settings.json"
+git -C "$HOME/Projects/Personal/dev-setup" diff --cached -U0 | grep '^+[^+]' \
+  | rg -n -i "\.corp\.|\.internal\b|\.elb\.|amazonaws\.com|ghp_|ctx7sk|sk-ant-|Bearer |/Users/$(whoami)/"
 ```
+
+`/Users/<user>/` hits inside `claude/settings.json` hook commands and permission rules are known and pre-existing; anything else is a leak.
+
+`env.SKILL_SOURCES` and `env.SETUP_BACKLOG` are machine-only: they name local folders, so they live only in the live `~/.claude/settings.json` and Step 5 strips them from the repo copy.
 
 ### Other configs
 
@@ -107,7 +112,7 @@ brew bundle dump --force --file=/tmp/Brewfile.live
 diff "$REPO/git/Brewfile" /tmp/Brewfile.live
 ```
 
-> **Do not blindly copy this diff.** `mise`/`fnm`/`jenv` are a deliberate per-machine exception: this machine runs `fnm` + `jenv` instead of `mise` (see `DEV_SETUP.md` sections 6–7), but the repo's `Brewfile`/`setup.sh` intentionally keep `mise` as the default for *other* machines — never add `fnm`/`jenv` or remove `mise` from the tracked Brewfile because of a live diff on this machine. Everything else in the diff (new casks/formulae genuinely installed, taps, vscode extensions) is fair game to copy. Note also that `brew bundle dump` only lists leaves — a formula installed as someone else's dependency (like `tmux`, a dependency of `overmind`) won't show up even if you use it directly; check `brew info <name>` for `installed_on_request` before assuming it's missing.
+> **Do not blindly copy this diff.** `mise`/`fnm`/`jenv` are a deliberate per-machine exception: this machine runs `fnm` + `jenv` instead of `mise` (see `DEV_SETUP.md` sections 6–7). The tracked Brewfile installs both `jenv` and `mise`, and `setup.sh` keeps `mise` as the default for *other* machines — never remove `mise` from the tracked Brewfile because it is missing from a live dump on this machine. Everything else in the diff (new casks/formulae genuinely installed, taps, vscode extensions) is fair game to copy. Note also that `brew bundle dump` only lists leaves — a formula installed as someone else's dependency (like `tmux`, a dependency of `overmind`) won't show up even if you use it directly; check `brew info <name>` for `installed_on_request` before assuming it's missing.
 
 ### Terminal emulators & opencode
 
@@ -219,8 +224,12 @@ This matches the convention already used for skills like `commit-message`, `esti
 Copy `settings.json` if Step 3 reported `[DIFF]`, then run the sensitive-data check from Step 3:
 
 ```bash
-cp "$HOME/.claude/settings.json" "$HOME/Projects/Personal/dev-setup/claude/settings.json"
+REPO="$HOME/Projects/Personal/dev-setup"
+jq 'del(.env.SKILL_SOURCES, .env.SETUP_BACKLOG)' "$HOME/.claude/settings.json" > "$REPO/claude/settings.json.tmp" \
+  && mv "$REPO/claude/settings.json.tmp" "$REPO/claude/settings.json"
 ```
+
+Never use a plain `cp` here: it publishes the machine-only `env` keys.
 
 The other items are symlinks, so the repo already holds the live files. Only repair a link reported as `[BROKEN LINK]` in Step 3 — move the live version into the repo, then re-link it:
 
@@ -277,19 +286,16 @@ cp "$HOME/.omp/agent/config.yml" "$REPO/omp/config.yml"
 cp "$HOME/.omp/agent/mcp.json"   "$REPO/omp/mcp.json"
 ```
 
-Gitconfig — strip machine-specific sections and restore placeholders:
+Gitconfig — never replace `git/gitconfig` with this output. It is a reference filter: compare it with the repo copy and hand-apply only the substantive changes, keeping the repo's `[alias]` block, `$HOME`-form `excludesfile` and `YOUR_NAME`/`YOUR_EMAIL` placeholders:
 
 ```bash
 REPO="$HOME/Projects/Personal/dev-setup"
-# Remove coderabbit section and machine-specific fields
-awk '/^\[coderabbit\]/{skip=1} /^\[/ && !/^\[coderabbit\]/{skip=0} !skip' "$HOME/.gitconfig" \
+# Drop coderabbit and per-host credential sections (their headers name work hosts) and machine-specific fields
+awk '/^\[(coderabbit|credential ")/{skip=1; next} /^\[/{skip=0} !skip' "$HOME/.gitconfig" \
   | grep -v "machineId\|git-commit-alias" \
-  > "$REPO/git/gitconfig.tmp" \
-  && mv "$REPO/git/gitconfig.tmp" "$REPO/git/gitconfig"
-
-# Restore name/email placeholders
-sed -i '' 's/^\tname = .*/\tname = YOUR_NAME/'   "$REPO/git/gitconfig"
-sed -i '' 's/^\temail = .*/\temail = YOUR_EMAIL/' "$REPO/git/gitconfig"
+  | sed 's/^\tname = .*/\tname = YOUR_NAME/; s/^\temail = .*/\temail = YOUR_EMAIL/' \
+  > /tmp/gitconfig.filtered
+diff "$REPO/git/gitconfig" /tmp/gitconfig.filtered
 ```
 
 ## Step 6 — Update DEV_SETUP.md
@@ -334,7 +340,8 @@ Ask the user if they want to push to the remote before running `git push`.
 - **Never** copy `~/.claude/stats-cache.json`, `history.jsonl`, session files, or anything under `~/.claude/cache/`, `sessions/`, `telemetry/` — these are runtime data, not config.
 - **Never track `~/.aws/credentials`, `~/.aws/config`, `~/.kube/config`, or anything under `~/.gnupg/`** — even when a file looks secret-free (e.g. `~/.aws/config` holding only profile names/regions), profile names have carried institutional/client identifiers before. Treat them the same as client/institutional repo paths: excluded from the GitHub remote, no exceptions. Document their existence in `DEV_SETUP.md` as prose (tool name, install command, one-time manual step like `aws-vault add <profile>`), never as a tracked file.
 - **mise vs. fnm/jenv is a per-machine exception, not drift to fix.** See the Brewfile note in Step 3 — don't "fix" the live machine to match the repo, and don't change the repo to match a machine that's deliberately using the alternative.
-- **gitconfig noise**: always strip `[oh-my-zsh] git-commit-alias` (plugin version hash) and `[coderabbit] machineId` — both are machine-specific and have no restore value.
+- **gitconfig noise**: always strip `[oh-my-zsh] git-commit-alias` (plugin version hash), `[coderabbit] machineId` and every `[credential "<host>"]` section (the plain `[credential]` helper stays) — machine-specific, and credential headers name work hosts.
+- **gitconfig `[alias]`**: the repo keeps the conventional-commit aliases (`feat`, `fix`, …) even when the live file lacks them; don't drop them on copy.
 - **gitconfig placeholders** — always restore `YOUR_NAME` / `YOUR_EMAIL` in the repo copy. The real values belong only in the live `~/.gitconfig`.
 - **REPO-ONLY files** — always check Step 2 before copying. Files in the repo that no longer exist locally usually mean the user intentionally removed them. Confirm before deleting.
 - **Spicetify diffs** are usually just version bumps from auto-updates — include them anyway to keep the snapshot current.
