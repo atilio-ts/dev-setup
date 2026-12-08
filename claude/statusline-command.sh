@@ -10,7 +10,7 @@ sep="  |  "
 # Cost
 total_cost=$(echo "$input" | jq -r '.cost.total_cost_usd // empty')
 if [ -n "$total_cost" ]; then
-  cost_str=$(printf '$%.3f' "$total_cost")
+  cost_str=$(printf '%.3f' "$total_cost")
 else
   cost_str="-"
 fi
@@ -55,6 +55,8 @@ else
   lines_str="-"
 fi
 
+gap="  "
+
 # Context quality score from token-optimizer (per-session cache, falls back to the global one)
 session_id=$(echo "$input" | jq -r '.session_id // empty')
 q_dir="$HOME/.claude/token-optimizer"
@@ -62,46 +64,33 @@ q_file="$q_dir/quality-cache-${session_id}.json"
 [ -f "$q_file" ] || q_file="$q_dir/quality-cache.json"
 q_score=$(jq -r '.score // empty' "$q_file" 2>/dev/null)
 q_str=""
-if [ -n "$q_score" ]; then
-  q_int=$(printf "%.0f" "$q_score")
-  q_str="${sep}◎ ctxQ: ${q_int}"
+[ -n "$q_score" ] && q_str="${gap}◎ ctxQ: $(printf "%.0f" "$q_score")"
+
+if [ -n "$used" ]; then
+  ctx_str="$(printf "%.0f" "$used")%"
+else
+  ctx_str="--%"
 fi
 
-# Plan limits (only present for subscription accounts, after the first response)
+# Session duration and plan limits (limits only present for subscription accounts, after the first response)
+session_str="◷ session: ${duration_str}"
 five_h=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
 if [ -n "$five_h" ]; then
   reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
   reset_str=""
   [ -n "$reset" ] && reset_str=" ↻$(date -r "${reset%.*}" +%H:%M 2>/dev/null)"
-  q_str="${q_str}${sep}⏱ 5h: $(printf "%.0f" "$five_h")%${reset_str}"
+  session_str="${session_str}${gap}◔ 5h: $(printf "%.0f" "$five_h")%${reset_str}"
 fi
 week=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
-[ -n "$week" ] && q_str="${q_str}${sep}7d: $(printf "%.0f" "$week")%"
+[ -n "$week" ] && session_str="${session_str}${gap}◑ 7d: $(printf "%.0f" "$week")%"
 
 cm_bin=$(ls -d "$HOME"/.claude/plugins/cache/context-mode/context-mode/*/bin/statusline.mjs 2>/dev/null | sort -V | tail -1)
 if [ -n "$cm_bin" ]; then
   cm_out=$(echo "$input" | node "$cm_bin" 2>/dev/null)
   case "$cm_out" in
     ""|*"saves ~98%"*) ;;
-    *) q_str="${q_str}${sep}${cm_out}" ;;
+    *) session_str="${session_str}${sep}${cm_out}" ;;
   esac
 fi
 
-if [ -n "$used" ]; then
-  used_int=$(printf "%.0f" "$used")
-  printf "◆ %s%s● ctx: %d%%%s$ cost: %s%s⬡ tokens: %s%s⚡ session: %s%s~ lines: %s%s" \
-    "$model" "$sep" \
-    "$used_int" "$sep" \
-    "$cost_str" "$sep" \
-    "$tokens_str" "$sep" \
-    "$duration_str" "$sep" \
-    "$lines_str" "$q_str"
-else
-  printf "◆ %s%s● ctx: --%s%s$ cost: %s%s⬡ tokens: %s%s⚡ session: %s%s~ lines: %s%s" \
-    "$model" "$sep" \
-    "%" "$sep" \
-    "$cost_str" "$sep" \
-    "$tokens_str" "$sep" \
-    "$duration_str" "$sep" \
-    "$lines_str" "$q_str"
-fi
+printf "%s" "◆ ${model}${sep}● ctx: ${ctx_str}${q_str}${sep}⬡ tokens: ${tokens_str}${gap}\$ cost: ${cost_str}${gap}~ lines: ${lines_str}${sep}${session_str}"
