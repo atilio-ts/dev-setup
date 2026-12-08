@@ -43,8 +43,9 @@ At the start of every conversation, if the project has no `.claude/CLAUDE.md` (t
 
 ## Agents
 
-- Delegate instead of doing it inline: build/tests → `tester`, an approved plan step → `implementer`, emails → `email-writer`, Jira/chat drafts → `scribe`, logs or prod incidents → `incident-analyst`, questions about another system → `system-expert`, doc drift → `docs-keeper`, hours → `timekeeper`
+- Delegate instead of doing it inline: build/tests → `tester`, a broken build → `build-fixer`, an approved plan step → `implementer`, emails → `email-writer`, Jira/chat drafts → `scribe`, logs or prod incidents → `incident-analyst`, questions about another system → `system-expert`, doc drift → `docs-keeper`, hours → `timekeeper`
 - Run independent agents in the background and in parallel; the main session plans, routes and reports
+- Before a risky change to contracts, data or integrations run `/change-impact`; record lasting design decisions with `/adr`
 - Legacy-to-modern migrations use the `modernize-feature` flow and its agents, reading the repo's `.vscode/docs/migration-guide.md`
 
 ## File Editing Safety
