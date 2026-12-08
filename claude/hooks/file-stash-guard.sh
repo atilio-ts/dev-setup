@@ -15,6 +15,8 @@ session_id=$(echo "$input" | jq -r '.session_id // "default"')
 [ -z "$file_path" ] && exit 0
 # filestash only serves paths under $HOME, so scratchpad and /tmp reads go straight through
 case "$file_path" in "$HOME"/*) ;; *) exit 0 ;; esac
+# Partial reads are already cheap
+[ -n "$(echo "$input" | jq -r '.tool_input.offset // .tool_input.limit // empty')" ] && exit 0
 
 state_file="/tmp/claude-filestash-guard-${session_id}.txt"
 touch "$state_file"
