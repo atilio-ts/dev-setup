@@ -109,8 +109,6 @@ destructive_patterns=(
   "curl.*\| *bash"
   "wget.*\| *sh"
   "wget.*\| *bash"
-  "curl.*\| *python"
-  "curl.*\| *node"
 
   # database CLIs with destructive statements
   "psql.*DROP"
@@ -127,6 +125,15 @@ for pattern in "${destructive_patterns[@]}"; do
     exit 2
   fi
 done
+
+# curl/wget piped into python or node runs downloaded code, unless the interpreter gets -c/-m/-e
+interp='(curl|wget).*\| *((sudo|env) +)?([^ |;&]*/)?(python3?|node)'
+while IFS= read -r line; do
+  if echo "$line" | grep -qE "${interp}([^[:alnum:].]|$)" && ! echo "$line" | grep -qE "${interp} +-[cme]([^[:alnum:]]|$)"; then
+    echo "Destructive command blocked: $cmd" >&2
+    exit 2
+  fi
+done <<< "$check"
 
 sensitive=$(printf '%s' "$cmd" | perl -0777 -ne '
   s/<<-?\s*(["\x27]?)(\w+)\1([^\n]*)\n.*?\n[ \t]*\2[ \t]*(?:\n|\z)/$3\n/gs;

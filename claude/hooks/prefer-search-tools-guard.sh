@@ -22,7 +22,7 @@ if echo "$check" | grep -qE "$GREP_STANDALONE" || echo "$check" | grep -qE "$GRE
 fi
 
 if echo "$check" | grep -qE "${COMMAND_POSITION}find[[:space:]]+/([[:space:]]|$)" && ! echo "$check" | grep -qE '\-maxdepth\b'; then
-  echo "Bloqueado: find / sin acotar puede generar output enorme. Usa fd (respeta .gitignore, ya preaprobado) o agrega -maxdepth. Comando: $cmd" >&2
+  echo "Bloqueado: find / sin acotar puede generar output enorme. Usa rg --files (respeta .gitignore) o agrega -maxdepth. Comando: $cmd" >&2
   exit 2
 fi
 
