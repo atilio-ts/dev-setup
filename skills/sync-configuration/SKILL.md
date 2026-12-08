@@ -83,7 +83,7 @@ git -C "$HOME/Projects/Personal/dev-setup" diff --cached -U0 | grep '^+[^+]' \
   | rg -n -i "\.corp\.|\.internal\b|\.elb\.|amazonaws\.com|ghp_|ctx7sk|sk-ant-|Bearer |/Users/$(whoami)/"
 ```
 
-`/Users/<user>/` hits inside `claude/settings.json` hook commands and permission rules are known and pre-existing; anything else is a leak.
+Any hit is a leak. Hook commands in `settings.json` use `$HOME` and permission rules use `~/`: keep new ones in that form on the live file too.
 
 `env.SKILL_SOURCES` and `env.SETUP_BACKLOG` are machine-only: they name local folders, so they live only in the live `~/.claude/settings.json` and Step 5 strips them from the repo copy.
 
@@ -96,11 +96,11 @@ REPO="$HOME/Projects/Personal/dev-setup"
 diff "$REPO/shell/zshrc"               "$HOME/.zshrc"                                              > /dev/null && echo "[ok] zshrc"             || echo "[DIFF] zshrc"
 diff "$REPO/shell/p10k.zsh"            "$HOME/.p10k.zsh"                                           > /dev/null && echo "[ok] p10k.zsh"          || echo "[DIFF] p10k.zsh"
 diff "$REPO/git/gitignore_global"      "$HOME/.gitignore_global"                                   > /dev/null && echo "[ok] gitignore_global"  || echo "[DIFF] gitignore_global"
-diff "$REPO/vscode/settings.json"      "$HOME/Library/Application Support/Code/User/settings.json"> /dev/null && echo "[ok] vscode/settings"   || echo "[DIFF] vscode/settings.json"
+diff "$REPO/vscode/settings.json"      <(sed "s|/Users/$(whoami)/|\$HOME/|g" "$HOME/Library/Application Support/Code/User/settings.json") > /dev/null && echo "[ok] vscode/settings" || echo "[DIFF] vscode/settings.json"
 diff "$REPO/atuin/config.toml"         "$HOME/.config/atuin/config.toml"                           > /dev/null && echo "[ok] atuin/config.toml" || echo "[DIFF] atuin/config.toml"
 diff "$REPO/gh/config.yml"             "$HOME/.config/gh/config.yml"                               > /dev/null && echo "[ok] gh/config.yml"     || echo "[DIFF] gh/config.yml"
 diff "$REPO/nvim/init.lua"             "$HOME/.config/nvim/init.lua"                               > /dev/null && echo "[ok] nvim/init.lua"     || echo "[DIFF] nvim/init.lua"
-diff "$REPO/spicetify/config-xpui.ini" "$HOME/.config/spicetify/config-xpui.ini"                  > /dev/null && echo "[ok] spicetify"         || echo "[DIFF] spicetify (likely version bump)"
+diff "$REPO/spicetify/config-xpui.ini" <(sed "s|/Users/$(whoami)/|\$HOME/|g" "$HOME/.config/spicetify/config-xpui.ini") > /dev/null && echo "[ok] spicetify"         || echo "[DIFF] spicetify (likely version bump)"
 diff "$REPO/tmux/tmux.conf"            "$HOME/.tmux.conf"                                          > /dev/null && echo "[ok] tmux.conf"         || echo "[DIFF] tmux.conf"
 ```
 
@@ -251,9 +251,15 @@ cp "$HOME/.config/atuin/config.toml"                                         "$R
 cp "$HOME/.config/gh/config.yml"                                             "$REPO/gh/config.yml"
 cp "$HOME/.config/nvim/init.lua"                                             "$REPO/nvim/init.lua"
 cp "$HOME/.config/nvim/lazy-lock.json"                                       "$REPO/nvim/lazy-lock.json"
-cp "$HOME/.config/spicetify/config-xpui.ini"                                 "$REPO/spicetify/config-xpui.ini"
-cp "$HOME/Library/Application Support/Code/User/settings.json"               "$REPO/vscode/settings.json"
 cp "$HOME/.tmux.conf"                                                        "$REPO/tmux/tmux.conf"
+```
+
+VS Code and spicetify store absolute home paths; the repo keeps them as a literal `$HOME/`, which `setup.sh` expands on install:
+
+```bash
+REPO="$HOME/Projects/Personal/dev-setup"
+sed "s|/Users/$(whoami)/|\$HOME/|g" "$HOME/Library/Application Support/Code/User/settings.json" > "$REPO/vscode/settings.json"
+sed "s|/Users/$(whoami)/|\$HOME/|g" "$HOME/.config/spicetify/config-xpui.ini"                 > "$REPO/spicetify/config-xpui.ini"
 ```
 
 Brewfile — after reviewing the diff per the mise/fnm/jenv exception above:

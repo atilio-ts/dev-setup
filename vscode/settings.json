@@ -95,7 +95,7 @@
     "explorer.confirmPasteNative": false,
     "terminal.integrated.env.osx": {},
     "git.openRepositoryInParentFolders": "never",
-    "parallels-desktop.extension.path": "/Users/atilio/.parallels-desktop-vscode",
+    "parallels-desktop.extension.path": "$HOME/.parallels-desktop-vscode",
     "parallels-desktop.prlctl.path": "/usr/local/bin/prlctl",
     "parallels-desktop.git.path": "/usr/local/bin/git",
     "parallels-desktop.brew.path": "/usr/local/bin/brew",
@@ -154,28 +154,6 @@
         "*.embeddedhtml": "html",
         ".fantomasignore": "ignore"
     },
-    "yaml.schemas": {
-        "file:///c%3A/Users/AJVG/.vscode/extensions/ibm.zopeneditor-5.3.0/resources/zapp-schema-1.3.0.json": [
-            "zapp.yaml"
-        ],
-        "file:///c%3A/Users/AJVG/.vscode/extensions/ibm.zopeneditor-5.3.0/resources/zcodeformat-schema-0.0.1.json": [
-            "zcodeformat.yaml"
-        ]
-    },
-    "json.schemas": [
-        {
-            "fileMatch": [
-                "/zapp.json"
-            ],
-            "url": "file:///c%3A/Users/AJVG/.vscode/extensions/ibm.zopeneditor-5.3.0/resources/zapp-schema-1.3.0.json"
-        },
-        {
-            "fileMatch": [
-                "/zcodeformat.json"
-            ],
-            "url": "file:///c%3A/Users/AJVG/.vscode/extensions/ibm.zopeneditor-5.3.0/resources/zcodeformat-schema-0.0.1.json"
-        }
-    ],
     "zopeneditor.JAVA_HOME": "C:\\JavaIBMCobol",
     "zopeneditor.advancedCapabilities.enableRseApiActivationCheck": true,
     "markdown-preview-enhanced.revealjsTheme": "night.css",
@@ -205,7 +183,7 @@
     "sonarlint.automaticAnalysis": true,
     "vs-kubernetes": {
         "vs-kubernetes.suppress-helm-not-found-alerts": true,
-        "vscode-kubernetes.minikube-path-mac": "/Users/atilio/.vs-kubernetes/tools/minikube/darwin-arm64/minikube"
+        "vscode-kubernetes.minikube-path-mac": "$HOME/.vs-kubernetes/tools/minikube/darwin-arm64/minikube"
     },
     "[dockercompose]": {
         "editor.insertSpaces": true,

@@ -82,19 +82,9 @@ Verify:
 git config --global user.name && git config --global user.email
 ```
 
-## Step 4 — Manual: update settings.json absolute paths
+## Step 4 — Manual: machine-only env vars
 
-The Claude Code `settings.json` was copied from the repo with `$HOME`-style paths. Update them to the actual username:
-
-```bash
-UNAME=$(whoami)
-sed -i '' "s|\\\$HOME|/Users/$UNAME|g" "$HOME/.claude/settings.json"
-grep -c "/Users/$UNAME" "$HOME/.claude/settings.json" && echo "paths updated"
-```
-
-### Machine-only env vars
-
-The repo copy of `settings.json` leaves out two optional `env` keys because they name local folders. Add them to `~/.claude/settings.json` only if they apply to this machine:
+Hook commands in `settings.json` use `$HOME` and permission rules use `~/`, so no path needs editing. The repo copy of `settings.json` leaves out two optional `env` keys because they name local folders. Add them to `~/.claude/settings.json` only if they apply to this machine:
 
 ```json
 "SKILL_SOURCES": "~/path/to/team-skills:skill-a,skill-b",

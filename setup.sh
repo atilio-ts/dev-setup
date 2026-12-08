@@ -149,7 +149,7 @@ ok "gh config copied — run 'gh auth login' to authenticate"
 step "VS Code"
 VSCODE_DIR="$HOME/Library/Application Support/Code/User"
 if [ -d "$VSCODE_DIR" ]; then
-  cp "$REPO/vscode/settings.json" "$VSCODE_DIR/settings.json"
+  sed "s|\$HOME/|$HOME/|g" "$REPO/vscode/settings.json" > "$VSCODE_DIR/settings.json"
   ok "VS Code settings copied"
   warn "Install extensions: run 'code --install-extension <id>' or enable Settings Sync"
 else
@@ -242,7 +242,6 @@ fi
 [ -L "$HOME/.claude/settings.json" ] && unlink "$HOME/.claude/settings.json"
 cp "$REPO/claude/settings.json" "$HOME/.claude/settings.json"
 ok "Claude Code config linked from $REPO/claude (CLAUDE.md, RTK.md, statusline, rules, hooks, commands); settings.json copied"
-warn "Update username paths in ~/.claude/settings.json if your home directory is not /Users/atilio"
 
 # ─── code-review-graph ───────────────────────────────────────────────────────
 step "code-review-graph"
@@ -264,7 +263,7 @@ warn "Build new projects with: code-review-graph build --data-dir .vscode/code-r
 step "Spicetify"
 if command -v spicetify &>/dev/null && [ -d "/Applications/Spotify.app" ]; then
   mkdir -p "$HOME/.config/spicetify"
-  cp "$REPO/spicetify/config-xpui.ini" "$HOME/.config/spicetify/config-xpui.ini"
+  sed "s|\$HOME/|$HOME/|g" "$REPO/spicetify/config-xpui.ini" > "$HOME/.config/spicetify/config-xpui.ini"
   spicetify backup apply 2>/dev/null || true
   ok "Spicetify config applied — install Marketplace theme manually if needed"
 else

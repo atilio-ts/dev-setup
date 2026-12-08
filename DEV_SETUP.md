@@ -341,7 +341,7 @@ export PATH="$PATH:$HOME/.lmstudio/bin"
 export PATH=$PATH:$HOME/.spicetify
 ```
 
-> All shell config paths use `$HOME` and are portable. Only `~/.claude/settings.json` hardcodes `/Users/<username>/` in hook paths — update those after copying (see section 15).
+> All shell config paths use `$HOME` and are portable. `~/.claude/settings.json` also uses `$HOME` in hook commands and `~/` in permission rules.
 
 ### Powerlevel10k
 
@@ -1409,7 +1409,7 @@ RTK is a CLI proxy that filters command output before it reaches Claude. A `PreT
 - `cleanupPeriodDays: 1095` — keeps transcripts for 3 years (used by claude-code-stats)
 - `env.PONYTAIL_SUBAGENT_MATCHER` — ponytail rules only go to code-writing subagents, not to read-only ones like Explore
 
-Paths in `settings.json` use `/Users/atilio/`; update them if the home directory differs.
+Hook commands use `$HOME` (they run through `sh -c`) and permission rules use `~/`, so `settings.json` needs no path edits on another machine. The optional `env.SKILL_SOURCES` and `env.SETUP_BACKLOG` stay out of the repo copy; add them by hand where they apply.
 
 ### Status Line — `~/.claude/statusline-command.sh`
 
@@ -1557,8 +1557,7 @@ npm install -g file-stash
 Get the binary path and add it to `~/.claude.json` manually:
 
 ```bash
-# Get the path — will be something like:
-# /Users/<username>/.local/share/mise/installs/node/<version>/bin/file-stash
+# Print the absolute path to use as "command" below
 echo "$(npm prefix -g)/bin/file-stash"
 ```
 
@@ -1567,7 +1566,7 @@ The `mcpServers` block in `~/.claude.json`:
 ```json
 "mcpServers": {
   "filestash": {
-    "command": "/Users/<username>/.local/share/mise/installs/node/<version>/bin/file-stash",
+    "command": "<absolute path printed above>",
     "args": ["serve"],
     "env": {
       "FILESTASH_DIR": ".vscode/file-stash"
