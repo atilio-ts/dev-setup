@@ -61,13 +61,14 @@ This installs all formulas and casks at once. To update the Brewfile after insta
 brew bundle dump --file=~/Brewfile --force
 ```
 
-> **Note:** `brew bundle dump` only captures explicitly installed packages, not those installed as dependencies. The manual formula list below is the authoritative reference — use it to cross-check after a bundle restore. The Brewfile also taps `anomalyco/tap`, `can1357/tap`, `chattymin/tap` and `okooo5km/tap` — `brew bundle` adds them itself.
+> **Note:** `brew bundle dump` only captures explicitly installed packages, not those installed as dependencies. The manual formula list below is the authoritative reference — use it to cross-check after a bundle restore. The Brewfile also taps `anomalyco/tap`, `can1357/tap`, `chattymin/tap`, `lucassabreu/tap` and `okooo5km/tap` — `brew bundle` adds them itself.
 
 ### Formulas
 
 ```bash
 brew install \
   act \
+  apktool \
   asimov \
   atuin \
   awscli \
@@ -96,6 +97,7 @@ brew install \
   groovy \
   gum \
   hyperfine \
+  jadx \
   jenv \
   jq \
   kubernetes-cli \
@@ -121,6 +123,7 @@ brew install \
   repomix \
   ripgrep \
   rtk \
+  scrcpy \
   spicetify-cli \
   telnet \
   tmux \
@@ -150,6 +153,7 @@ brew install --cask \
   appcleaner \
   aws-vault-binary \
   claude-code \
+  lucassabreu/tap/clockify-cli \
   codexbar \
   dbeaver-community \
   docker-desktop \
@@ -170,6 +174,7 @@ brew install --cask \
   mattermost \
   microsoft-teams \
   obsidian \
+  openmtp \
   openvpn-connect \
   pinta \
   chattymin/tap/poke-token-bar \

@@ -277,6 +277,7 @@ skills:
     - ~/Projects/Github/humanlayer-skills/plugins/show-me/skills
   ignoredSkills:
     - personal:reporte-proyecto
+    - personal:review
     - caveman
     - caveman-compress
     - vercel-composition-patterns
@@ -302,6 +303,7 @@ skills:
     - ultracave
     - cavecrew
     - personal:readme-generator
+    - personal:scaffold-feature
     - web-design-guidelines
     - autofix
 task:

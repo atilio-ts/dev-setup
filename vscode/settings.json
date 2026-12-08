@@ -123,6 +123,7 @@
     "julia.symbolCacheDownload": true,
     "FSharp.suggestGitignore": false,
     "java.editor.reloadChangedSources": "auto",
+    "java.import.generatesMetadataFilesAtProjectRoot": false,
     "[typescriptreact]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode"
     },

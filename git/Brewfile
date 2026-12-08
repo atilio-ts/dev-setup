@@ -1,9 +1,12 @@
 tap "anomalyco/tap"
 tap "can1357/tap"
 tap "chattymin/tap"
+tap "lucassabreu/tap"
 tap "okooo5km/tap"
 # Run your GitHub Actions locally
 brew "act"
+# Tool for reverse engineering 3rd party, closed, binary Android apps
+brew "apktool"
 # Automatically exclude development dependencies from Time Machine backups
 brew "asimov"
 # Improved shell history for zsh, bash, fish and nushell
@@ -66,6 +69,8 @@ brew "groovy"
 brew "gum"
 # Command-line benchmarking tool
 brew "hyperfine"
+# Dex to Java decompiler
+brew "jadx"
 # Java environment manager
 brew "jenv"
 # Java language server (Eclipse JDT)
@@ -132,6 +137,8 @@ brew "repomix"
 brew "ripgrep"
 # CLI proxy to minimize LLM token consumption
 brew "rtk"
+# Display and control your Android device
+brew "scrcpy"
 # Command-line tool to customize Spotify client
 brew "spicetify-cli"
 # User interface to the TELNET protocol
@@ -171,6 +178,8 @@ cask "android-commandlinetools"
 cask "aws-vault-binary"
 # Terminal-based AI coding assistant
 cask "claude-code"
+# Helps to interact with Clockfy's API
+cask "lucassabreu/tap/clockify-cli", trusted: true
 # Universal database tool and SQL client
 cask "dbeaver-community"
 # App to build and share containerised applications and microservices
@@ -208,6 +217,8 @@ cask "mattermost"
 cask "microsoft-teams"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
+# Android file transfer
+cask "openmtp"
 # Client program for the OpenVPN Access Server
 cask "openvpn-connect"
 # Simple Gtk# Paint Program
@@ -283,6 +294,7 @@ vscode "esbenp.prettier-vscode"
 vscode "ethansk.restore-terminals"
 vscode "everettjf.filter-line"
 vscode "fabianlauer.vs-code-xml-format"
+vscode "fanaticpythoner.better-todo-tree"
 vscode "firefox-devtools.vscode-firefox-debug"
 vscode "formulahendry.auto-close-tag"
 vscode "formulahendry.auto-complete-tag"
@@ -346,6 +358,7 @@ vscode "ms-vsliveshare.vsliveshare"
 vscode "msjsdiag.vscode-react-native"
 vscode "mushan.vscode-paste-image"
 vscode "naumovs.color-highlight"
+vscode "neophack.git-graph-rs"
 vscode "oderwat.indent-rainbow"
 vscode "oracle.oracle-java"
 vscode "orta.vscode-jest"
@@ -368,6 +381,7 @@ vscode "sonarsource.sonarlint-vscode"
 vscode "syler.sass-indented"
 vscode "tatsy.vscode-3d-preview"
 vscode "thekalinga.bootstrap4-vscode"
+vscode "thinker.sort-json"
 vscode "tomoki1207.pdf"
 vscode "tylerleonhardt.vscode-inline-values-powershell"
 vscode "usernamehw.errorlens"
@@ -395,3 +409,4 @@ vscode "yzhang.markdown-all-in-one"
 vscode "zainchen.json"
 vscode "zignd.html-css-class-completion"
 vscode "ziyasal.vscode-open-in-github"
+npm "agent-file-stash"
