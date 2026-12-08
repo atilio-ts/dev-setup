@@ -30,6 +30,29 @@ if [ "$tool" = "Bash" ]; then
     case "$tok" in "$repo_root"|"$repo_root"/*) outside=0; break ;; *) outside=1 ;; esac
   done
   [ "$outside" -eq 1 ] && exit 0
+  # The graph does not index prose or config, so a search limited to those file types goes through
+  text_only=$(printf '%s' "$cmd" | perl -0777 -ne '
+    my %text = map { $_ => 1 } qw(md markdown mdx yaml yml json toml ini properties txt xml sql sh shell csv);
+    s/(["\x27])[^"\x27\n]*\s[^"\x27\n]*\1/""/g;
+    my ($searches, $ok) = (0, 1);
+    for my $seg (split /&&|\|\||;|\||\n/) {
+      $seg =~ s/^\s*(rtk\s+)?//;
+      next unless $seg =~ /^(rg|grep|egrep|fgrep|find|fd|ag|ack)\b/;
+      $searches++;
+      my @vals;
+      push @vals, $1 while $seg =~ /(?:^|\s)(?:-t|--type(?![-\w]))(?:=|\s+)?(\S+)/g;
+      push @vals, $1 while $seg =~ /(?:^|\s)(?:-g|--glob|--include|-i?name)(?:=|\s+)(\S+)/g;
+      if (!@vals || $seg =~ /\s-(o|or|not)(\s|$)|\s!\s/) { $ok = 0; next }
+      for my $v (@vals) {
+        $v =~ s/^["\x27]|["\x27]$//g;
+        if ($v =~ /^!/) { $ok = 0; next }
+        $v =~ s/^\*\.//;
+        my @exts = $v =~ /^\{(.*)\}$/ ? split(/,/, $1) : ($v);
+        for my $e (@exts) { $ok = 0 unless $text{lc $e} }
+      }
+    }
+    print "1" if $searches && $ok;')
+  [ -n "$text_only" ] && exit 0
   source "$(dirname "$0")/strip-quoted.sh"
   check=$(strip_quoted "$cmd" | sed -E 's/(&&|\|\||;)/\n/g')
   if echo "$check" | grep -qE '(^|[(`]|\$\()[[:space:]]*(rtk[[:space:]]+)?(rg|grep|egrep|fgrep|fd|fdfind|find|ag|ack)([[:space:]]|$)'; then

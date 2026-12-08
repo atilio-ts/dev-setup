@@ -1417,7 +1417,7 @@ Shows model, context usage, session cost, total tokens, session duration and lin
 | `pre-bash.sh` | PreToolUse — Bash | Blocks destructive commands (history rewrites, `rm -rf`, `sudo`, destructive SQL, `curl \| sh`) and shell readers (`cat`, `rg`, `cp`, ...) on `.env`, keys, `~/.ssh` and `~/.aws` |
 | `prefer-search-tools-guard.sh` | PreToolUse — Bash | Blocks an unbounded `find /`; `grep` passes because rtk rewrites it to an output as compact as `rtk rg` |
 | `strip-quoted.sh` | helper | Removes quoted text and heredoc bodies, and splits chained commands, so the two guards above only check what actually runs |
-| `code-review-graph-guard.sh` | PreToolUse — Glob/Grep/Bash | Blocks Glob/Grep when the repo has a code-review-graph database; blocks Bash `rg`/`grep`/`fd`/`find` until a graph tool has been used in the session, except when every absolute/`~` path in the command points outside the repo |
+| `code-review-graph-guard.sh` | PreToolUse — Glob/Grep/Bash | Blocks Glob/Grep when the repo has a code-review-graph database; blocks Bash `rg`/`grep`/`fd`/`find` until a graph tool has been used in the session, except when every absolute/`~` path in the command points outside the repo or the search is limited to prose/config files (`-t md`, `-g '*.yml'`) |
 | `code-review-graph-mark.sh` | PostToolUse — `mcp__code-review-graph__*` | Records that the graph was consulted, which unlocks Bash `rg`/`grep`/`fd`/`find` for the session |
 | `context7-reminder.sh` | UserPromptSubmit | Injects a Context7 reminder when the prompt names a library/framework/SDK and asks a how-to/config/migration/version/API question |
 | `file-stash-guard.sh` | PreToolUse — Read | Lets every Read through; the first full Read of each file adds a reminder to explore with file-stash |

@@ -86,6 +86,25 @@ if true; then
   crg pass 'git grep foo'
   crg pass 'pgrep node'
   crg pass 'git log --grep=fix'
+  crg pass 'rg -n foo -t md'
+  crg pass "rg -n foo -g '*.md'"
+  crg pass "grep -rn foo --include='*.yml' ."
+  crg pass "find . -name '*.json'"
+  crg pass 'rg foo -t md src/'
+  crg pass "rg foo -g '*.{md,yml}'"
+  crg pass 'rg foo -t shell'
+  crg block "rg -n foo -g '*.md' -g '*.java'"
+  crg block 'rg -n foo -t java'
+  crg block 'rg -t md foo && rg bar src'
+  crg block "rg foo -g '*.md' ; rg -t kotlin x"
+  crg block "grep -rn foo --include='*.yml' . && grep -rn bar src"
+  crg block 'rg foo -t md -t java'
+  crg block "find . -name '*.md' -o -name Foo.java"
+  crg block "find . -iname '*.JAVA'"
+  crg block "find . -name '*.vue'"
+  crg block 'rg "x -t md" src'
+  crg block "rg foo -g '!*.md'"
+  crg block 'rg foo --type-not md'
   crg pass 'git log | rg fix'
   crg pass 'rg foo ~/Projects/other-repo'
   crg pass 'rg foo /tmp/x'
