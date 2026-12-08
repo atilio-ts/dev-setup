@@ -212,11 +212,10 @@ There should be 8 hooks: `pre-bash.sh`, `pre-websearch.sh`, `post-edit-encoding.
 ls -la ~/.claude/skills/
 ```
 
-Should include the project skills `sync-configuration`, `install-dev-setup` (discovered from this repo's `skills/` dir, not symlinked), plus symlinks for personal global skills — `context7-mcp` and `learned` should point into `dev-setup/claude/skills/`, matching the pattern used for skills like `commit-message` (which point into the sibling `claude-skills` repo). Re-create any missing symlink:
+Should include the project skills `sync-configuration`, `install-dev-setup` (discovered from this repo's `skills/` dir, not symlinked), plus symlinks for personal global skills — `learned` should point into `dev-setup/claude/skills/`, matching the pattern used for skills like `commit-message` (which point into the sibling `claude-skills` repo). Re-create any missing symlink:
 
 ```bash
 REPO="$HOME/Projects/Personal/dev-setup"
-ln -s "$REPO/claude/skills/context7-mcp" "$HOME/.claude/skills/context7-mcp"
 ln -s "$REPO/claude/skills/learned" "$HOME/.claude/skills/learned"
 ```
 

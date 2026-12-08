@@ -51,7 +51,7 @@ At the start of every conversation, if the project has no `.claude/CLAUDE.md` (t
 ## File Editing Safety
 
 - Preserve original character encoding (UTF-8 with accents) — never substitute or strip Spanish accent characters (á, é, í, ó, ú, ñ)
-- After editing files containing non-ASCII content, re-read the file to verify accents are intact
+- `post-edit-encoding.sh` warns when an edited file is no longer UTF-8; only then re-read it to verify the accents
 - When spawning sub-agents for bilingual content tasks, explicitly instruct them to preserve all non-ASCII bytes
 - A Write/Edit shown as user-rejected is not proof the change wasn't applied — the rejection message has been observed to say "not written" while the file was actually modified on disk. Before continuing as if a rejected edit had no effect, verify the actual file content.
 

@@ -1390,13 +1390,16 @@ RTK is a CLI proxy that filters command output before it reaches Claude. A `PreT
 
 ### Settings — `~/.claude/settings.json`
 
-- `permissions.allow` — read-only tools, safe git commands, rtk, file-stash, context-mode and code-review-graph overview tools
+- `permissions.allow` — read-only tools, safe git commands (never `git commit`/`git push`: an allow rule skips the auto mode classifier, so the commit rule in `autoMode` would never run), `mkdir`, `wc`, writes under `.vscode/temporary/` (for background subagents), rtk, file-stash, context-mode and code-review-graph overview tools
 - `permissions.deny` — secrets (`~/.ssh`, `~/.aws`, `.env`, keys), history rewrites, discarding work, deleting refs, `rm -rf`, `sudo`, package publishing
 - `enableAllProjectMcpServers: false` — a project `.mcp.json` needs approval the first time
-- `autoMode` — generic environment rules for auto mode (production = anything named `prod`, protected IaC scopes, no commit/push without authorization); no organization-specific hosts or paths
+- `autoMode` — generic environment rules for auto mode (production = anything named `prod`, protected IaC scopes, no commit/push without authorization, local dev containers are local work); no organization-specific hosts or paths
+- `attribution: false` — no Co-Authored-By trailer or PR footer
 - `hooks.*` — see below
 - `enabledPlugins` + `extraKnownMarketplaces` — caveman, ponytail, context-mode, token-optimizer
-- `model`, `advisorModel`, `env`, `skillOverrides`, `tui`, `autoCompactEnabled`, `feedbackDrafts: "off"` — session behavior
+- `skillOverrides` — turns off plugin skills that are never used (they load into every session)
+- `env.CLAUDE_CODE_SUBAGENT_MODEL: sonnet` — default for agents without a `model`; built-in Explore/Plan ignore it
+- `model`, `advisorModel`, `env`, `tui`, `autoCompactEnabled`, `feedbackDrafts: "off"` — session behavior
 - `cleanupPeriodDays: 1095` — keeps transcripts for 3 years (used by claude-code-stats)
 - `env.PONYTAIL_SUBAGENT_MATCHER` — ponytail rules only go to code-writing subagents, not to read-only ones like Explore
 
@@ -1417,7 +1420,7 @@ Shows model, context usage, session cost, total tokens, session duration and lin
 | `code-review-graph-mark.sh` | PostToolUse — `mcp__code-review-graph__*` | Records that the graph was consulted, which unlocks Bash `rg`/`fd`/`find` for the session |
 | `context7-reminder.sh` | UserPromptSubmit | Injects a Context7 reminder when the prompt names a library/framework/SDK and asks a how-to/config/migration/version/API question |
 | `file-stash-guard.sh` | PreToolUse — Read | Lets every Read through; the first full Read of each file adds a reminder to explore with file-stash |
-| `pre-websearch.sh` | PreToolUse — WebSearch | Asks for approval showing the query |
+| `pre-websearch.sh` | PreToolUse — WebSearch | Asks for approval showing the query (main session only; subagents pass) |
 | `post-edit-encoding.sh` | PostToolUse — Edit/Write | Warns if a file stops being UTF-8 (protects accents) |
 | `context-mode-cache-heal.mjs` | SessionStart | Re-links a broken context-mode plugin cache path |
 | `session-start-tool-reminders.sh` | SessionStart | code-review-graph reminder when the repo has a graph |
@@ -1437,7 +1440,6 @@ If a tool is not installed, its hook is a no-op.
 |------|---------|
 | `tools.md` | code-review-graph, file-stash, model routing and the tool-priority list |
 | `coding-style.md` | Size limits, error handling, input validation, pre-commit security checks |
-| `context7.md` | When and how to use Context7 for library docs |
 
 ### Commands — `~/.claude/commands/`
 
@@ -1480,7 +1482,6 @@ If a tool is not installed, its hook is a no-op.
 
 **dev-setup global skills** — stored in this repo under `claude/skills/`, symlinked into `~/.claude/skills/` (personal skills that don't have a home in the separate `claude-skills` repo):
 
-- `context7-mcp` — Context7 MCP usage notes
 - `llm-council` — 5-advisor council with peer review and chairman verdict (from tenfoldmarc/llm-council-skill; kept in the repo and loaded by omp via `skills.customDirectories`, but NOT linked into `~/.claude/skills` by `setup.sh` so it stays out of every Claude Code session; link it by hand when needed)
 - `learned` — currently empty placeholder (tracked with `.gitkeep`)
 
@@ -1500,7 +1501,7 @@ for skill in ~/Projects/Personal/claude-skills/*/; do
 done
 
 # 3. dev-setup global skills (symlink from this repo — content lives only here)
-for skill in context7-mcp learned; do
+for skill in learned; do
   ln -sf ~/Projects/Personal/dev-setup/claude/skills/$skill ~/.claude/skills/$skill
 done
 
@@ -1523,7 +1524,7 @@ rm ~/.claude/skills/<name>
 npx -y skills remove -g -y -s <name>
 ```
 
-**Skill description patches** — `claude/skill-patches/<skill>.description` holds a shortened single-line `description:` for skills whose original is long (it loads into every session): `llm-council`, `context7-mcp`, `vercel-react-best-practices`, `find-skills`. `claude/skill-patches/apply.sh` rewrites the frontmatter of the installed copy (looks in `~/.claude/skills`, then `~/.agents/skills`; skips skills not installed; idempotent). `setup.sh` runs it after linking skills. **Rerun it after every `npx skills add`/update of those skills**, since an update restores the original description:
+**Skill description patches** — `claude/skill-patches/<skill>.description` holds a shortened single-line `description:` for skills whose original is long (it loads into every session): `llm-council`, `vercel-react-best-practices`, `find-skills`. `claude/skill-patches/apply.sh` rewrites the frontmatter of the installed copy (looks in `~/.claude/skills`, then `~/.agents/skills`; skips skills not installed; idempotent). `setup.sh` runs it after linking skills. **Rerun it after every `npx skills add`/update of those skills**, since an update restores the original description:
 
 ```bash
 ~/Projects/Personal/dev-setup/claude/skill-patches/apply.sh
