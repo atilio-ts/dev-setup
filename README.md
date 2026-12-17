@@ -51,6 +51,8 @@ See [DEV_SETUP.md](DEV_SETUP.md) for the full setup guide.
 │   └── config.yml            # ~/.config/gh/config.yml
 ├── atuin/
 │   └── config.toml           # ~/.config/atuin/config.toml
+├── logitech-ghub/
+│   └── apply-c920-settings.sh # C920 webcam exposure preset in G HUB (run after G HUB's first launch)
 ├── launchagents/
 │   ├── com.atilio.brew-upgrade.plist  # ~/Library/LaunchAgents/ (daily brew upgrade)
 │   └── homebrew.asimov.plist          # ~/Library/LaunchAgents/ (exclude brew from Time Machine)

@@ -1305,9 +1305,41 @@ Menu bar novelty that turns AI coding token usage into a growing Pokémon. No co
 
 ### Input Devices
 
-#### Logitech G HUB `v2026.6.974819` — `brew install --cask logitech-g-hub`
+#### Logitech G HUB `v2026.8.1032159` — `brew install --cask logitech-g-hub`
 
-Configuration for Logitech gaming peripherals (mice, macros, RGB). Needs `sudo` (pkg installer). Settings sync to a Logitech account — sign in after install to restore profiles.
+Configuration for Logitech gaming peripherals (mice, macros, RGB) and the C920 webcam. Needs `sudo` (pkg installer). Settings sync to a Logitech account — sign in after install to restore profiles.
+
+Devices: G502 (`g502_spectrum`) and C920 webcam (`c920`).
+
+##### C920 webcam settings (video calls)
+
+| Setting | Value | G HUB card |
+|---|---|---|
+| Focus | Auto | `DEFAULT_CARD_NAME_WEBCAM_FOCUS_SETTINGS` (default) |
+| Crop / zoom | Zoom 100 (no digital crop) | `DEFAULT_CARD_NAME_WEBCAM_CROP_SETTINGS` (default) |
+| Exposure | Auto, priority `PRIORITY_FRAME_RATE` | `WEBCAM_PRESET_STREAMING` (changed from default `PRIORITY_EXPOSURE`) |
+| Image | Brightness/contrast/saturation/sharpness 128, white balance auto | `DEFAULT_CARD_NAME_WEBCAM_IMAGE_SETTINGS` (default) |
+
+Frame-rate priority keeps 30 fps in a lit room; in a dark room switch Exposure back to the default card. G HUB offers no HDR/RightLight or anti-flicker control for the C920 (only for newer webcams). Resolution is chosen in the calling app (Teams/Zoom/Meet), not in G HUB. On macOS the camera settings are applied by the G HUB agent, so keep G HUB launching at login.
+
+Apply on a new machine, after G HUB has been opened once with the C920 plugged in:
+
+```bash
+bash logitech-ghub/apply-c920-settings.sh
+```
+
+The script stops G HUB, backs up `~/Library/Application Support/LGHUB/settings.db*` to `~/lghub-backup-<timestamp>/`, reassigns the `CAMERA.c920.*:EXPOSURE_SETTINGS` slot to the built-in C920 `WEBCAM_PRESET_STREAMING` exposure card, verifies the DB (`quick_check`) and relaunches G HUB. It fails without writing if the preset or the slot is missing. Never edit `settings.db` while G HUB is running: the agent rewrites it.
+
+How the DB is laid out: `settings.db` (SQLite, WAL) has one row in `data` (`_id=1`) whose `file` column is the whole settings JSON. `cards.cards[]` holds the presets (`deviceSignature`, `attribute`, `name`, `id`); `profiles.profiles[].assignments[]` maps a device slot (`CAMERA.c920.0.<serial>:EXPOSURE_SETTINGS`) to a card `id`.
+
+##### Troubleshooting: "Something went wrong" on launch
+
+Fix used on 2026-12-17, in this order (each step only if the previous one did not help):
+
+1. Restart every G HUB process, not just the window: `kill $(pgrep -f /Applications/lghub.app)` then `open -a lghub`. `lghub_updater` runs as root and can be left running.
+2. Stop Logi Options+ while testing, since both apps claim the same devices: `launchctl bootout gui/$(id -u)/com.logi.cp-dev-mgr` (it comes back at the next login, or with `launchctl bootstrap gui/$(id -u) /Library/LaunchAgents/com.logi.optionsplus.plist`).
+3. Reset the user config by moving it aside: `~/Library/Application Support/LGHUB`, `~/Library/Application Support/LGHUBData`, `~/Library/Preferences/com.logi.ghub.ui.plist`.
+4. Reinstall (this is what fixed it; the installed `2026.6` build was outdated): `sudo rm -rf /Applications/lghub.app /Library/LaunchAgents/com.logi.ghub.plist /Library/LaunchDaemons/com.logi.ghub.updater.plist`, then `brew reinstall --cask logitech-g-hub` from an interactive terminal (asks for the password). The installer logs to `/Library/Logs/Logi/GHUB/installer/`; its `Failed to load depository ... current.json/next.json/keys.json` errors are normal on a fresh install. Then run the C920 script above.
 
 #### Logi Options+ `v2.7.970334` — `brew install --cask logi-options+`
 
@@ -1950,3 +1982,4 @@ Extensions and `config.yml` are read when omp starts: reopen it after changing t
 [ ] Install omp: brew install can1357/tap/omp → bash setup.sh (links the config, installs the plugins) → omp login (anthropic, opencode-go, deepseek) → /token-optimizer enable → export CONTEXT7_API_KEY
 [ ] Set up aws-vault profiles: aws-vault add <profile>
 ```
+[ ] Open G HUB once with the C920 plugged in, then bash logitech-ghub/apply-c920-settings.sh (see section 14 — Input Devices)
