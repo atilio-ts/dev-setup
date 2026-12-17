@@ -34,3 +34,7 @@ Every email follows the `/email` skill (form, tone, structure per type, review c
 - Name people informally (@handle, surname).
 - "pudimos ver" for joint work; first person for own opinions and offers ("me preocupa", "puedo preparar").
 - Close with an offer: "Si les parece bien puedo preparar un correo para...".
+- Write like the user, not like a report. Model (2026-12-17): "Buenas, ayer estuve en reunión con Marta hasta las 12 más o menos. Hicimos una revisión completa de las configuraciones de AWS y, en base a eso, estuve haciendo unos ajustes al código. Enviamos un correo a Luis y a Sofía con todos los avances hasta la fecha, los permisos que necesitaríamos de ellos para los pases durante el freeze y un detalle de todos los cambios en AWS para el cliente."
+- Short: two or three plain paragraphs. Say what was done and what comes next, in everyday words. No branch names, variables, IDs, commit hashes, labels in bold or bullet lists.
+- The team knows nothing of what the user did that day: no assumed context, but no technical detail either. One clause of why at most.
+- Only facts that happened. Never say something was deployed, tested in an environment or sent unless the user said so; "preparamos", "dejamos listo" when it is only prepared.
