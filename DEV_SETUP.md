@@ -1486,11 +1486,10 @@ If a tool is not installed, its hook is a no-op.
 - `sync-configuration` — syncs live machine config back to this repo (run periodically to keep backup current)
 - `install-dev-setup` — interactive step-by-step guide to install this full dev environment on a new machine
 - `optimize-setup` — scans every app (editors, IDEs, DBeaver, Docker, Firefox, Spotify, chat apps, SDKs, caches) against what the projects use, cleans it up after approval and backs the result up here
+- `llm-council` — 5-advisor council with peer review and chairman verdict (from tenfoldmarc/llm-council-skill)
+- `update-repos` — pulls every repo under the given folders, checks that what is installed from them is current, and lists what is left to commit or push. The work runs in `scripts/` (`run.sh`, `pull-all.sh`, `installed.py`, `pending.sh`, `lib.sh`), so its cost doesn't grow with the number of repos. Example: `skills/update-repos/scripts/run.sh ~/Projects/Github`
 
-**dev-setup global skills** — stored in this repo under `claude/skills/`, symlinked into `~/.claude/skills/` (personal skills that don't have a home in the separate `claude-skills` repo):
-
-- `llm-council` — 5-advisor council with peer review and chairman verdict (from tenfoldmarc/llm-council-skill; kept in the repo and loaded by omp via `skills.customDirectories`, but NOT linked into `~/.claude/skills` by `setup.sh` so it stays out of every Claude Code session; link it by hand when needed)
-- `learned` — currently empty placeholder (tracked with `.gitkeep`)
+No dev-setup skill is ever installed globally (not in `~/.claude/skills`, not in omp's `skills.customDirectories`): each global skill adds its description to every session.
 
 #### Reinstall skills on new machine
 
@@ -1507,12 +1506,7 @@ for skill in ~/Projects/Personal/claude-skills/*/; do
   [ -f "$skill/SKILL.md" ] && ln -sfn "${skill%/}" ~/.claude/skills/"$(basename "$skill")"
 done
 
-# 3. dev-setup global skills (symlink from this repo — content lives only here)
-for skill in learned; do
-  ln -sf ~/Projects/Personal/dev-setup/claude/skills/$skill ~/.claude/skills/$skill
-done
-
-# 4. Shorten long descriptions
+# 3. Shorten long descriptions
 ~/Projects/Personal/dev-setup/claude/skill-patches/apply.sh
 ```
 
@@ -1531,7 +1525,7 @@ rm ~/.claude/skills/<name>
 npx -y skills remove -g -y -s <name>
 ```
 
-**Skill description patches** — `claude/skill-patches/<skill>.description` holds a shortened single-line `description:` for skills whose original is long (it loads into every session): `llm-council`, `vercel-react-best-practices`, `find-skills`. `claude/skill-patches/apply.sh` rewrites the frontmatter of the installed copy (looks in `~/.claude/skills`, then `~/.agents/skills`; skips skills not installed; idempotent). `setup.sh` runs it after linking skills. **Rerun it after every `npx skills add`/update of those skills**, since an update restores the original description:
+**Skill description patches** — `claude/skill-patches/<skill>.description` holds a shortened single-line `description:` for skills whose original is long (it loads into every session): `vercel-react-best-practices`, `find-skills`. `claude/skill-patches/apply.sh` rewrites the frontmatter of the installed copy (looks in `~/.claude/skills`, then `~/.agents/skills`; skips skills not installed; idempotent). `setup.sh` runs it after linking skills. **Rerun it after every `npx skills add`/update of those skills**, since an update restores the original description:
 
 ```bash
 ~/Projects/Personal/dev-setup/claude/skill-patches/apply.sh
@@ -1539,7 +1533,7 @@ npx -y skills remove -g -y -s <name>
 
 To patch another skill, add `<skill>.description` with the new text on one line. Skills with a multi-line (`>`/`|`) description are rejected.
 
-> `sync-configuration`, `install-dev-setup` and `optimize-setup` are not linked into `~/.claude/skills`: `setup.sh` links them into the repo's own `.claude/skills/` and `.omp/skills/` (both excluded locally), so Claude Code and omp only see them while working inside this repo.
+> `sync-configuration`, `install-dev-setup`, `optimize-setup`, `llm-council` and `update-repos` are not linked into `~/.claude/skills`: `setup.sh` links them into the repo's own `.claude/skills/` and `.omp/skills/` (both excluded locally), so Claude Code and omp only see them while working inside this repo.
 
 > The marketplace and enabledPlugins entries are already in `settings.json` — they will be applied when the file is copied.
 

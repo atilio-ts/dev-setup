@@ -37,7 +37,6 @@ See [DEV_SETUP.md](DEV_SETUP.md) for the full setup guide.
 │   ├── rules/                # ~/.claude/rules/ (tools, coding-style, context7)
 │   ├── hooks/                # ~/.claude/hooks/ (guards, helpers, test-hooks.sh)
 │   ├── code-review-graph/languages.toml # registers markdown for code-review-graph
-│   ├── skills/               # each skill symlinked into ~/.claude/skills/ (llm-council is skipped)
 │   └── skill-patches/        # description overrides applied by apply.sh
 ├── opencode/                 # ~/.config/opencode/ (config, caveman and postman plugins, skills, agents)
 ├── omp/                      # ~/.omp/agent/ (config.yml, mcp.json, AGENTS.md, extensions, plugins.txt)
@@ -62,6 +61,9 @@ See [DEV_SETUP.md](DEV_SETUP.md) for the full setup guide.
 │   │   └── SKILL.md           # project-scoped — discovered from cwd, not symlinked
 │   ├── optimize-setup/       # Claude skill: scan and clean every app against real project usage
 │   │   └── SKILL.md           # project-scoped — discovered from cwd, not symlinked
+│   ├── llm-council/          # Claude skill: 5-advisor council with peer review and a final verdict
+│   ├── update-repos/         # Claude skill: pull every repo of a folder, check installs, list what to push
+│   │   └── scripts/           # run.sh, pull-all.sh, installed.py, pending.sh, lib.sh
 │   └── sync-configuration/   # Claude skill: sync live machine config → this repo
 │       └── SKILL.md           # project-scoped — discovered from cwd, not symlinked
 └── spicetify/

@@ -44,7 +44,7 @@ echo "=== Global skills not yet tracked in repo ==="
 for d in "$HOME/.claude/skills/"*/; do
   n=$(basename "$d")
   [ -L "${d%/}" ] && continue  # already a symlink, presumably into some repo — fine
-  [ -e "$REPO/claude/skills/$n" ] || echo "  UNTRACKED real dir: ~/.claude/skills/$n (not a symlink, not in repo)"
+  [ -e "$HOME/Projects/Personal/claude-skills/$n" ] || echo "  UNTRACKED real dir: ~/.claude/skills/$n (not a symlink, not in claude-skills)"
 done
 ```
 
@@ -229,21 +229,12 @@ For every file that shows `[DIFF]` or `[NEW]`, copy the live version to the repo
 
 ### Global skills
 
-Some personal skills under `~/.claude/skills/` are real directories rather than symlinks — meaning their content isn't backed up in any repo yet. For each one found by the Step 2 "Global skills not yet tracked" check:
+Some personal skills under `~/.claude/skills/` are real directories rather than symlinks — meaning their content isn't backed up in any repo yet. Report each one found by the Step 2 "Global skills not yet tracked" check and ask the user what to do with it:
 
-```bash
-REPO="$HOME/Projects/Personal/dev-setup"
-mkdir -p "$REPO/claude/skills/<name>"
-cp -r "$HOME/.claude/skills/<name>/"* "$REPO/claude/skills/<name>/" 2>/dev/null
-# if the source dir is empty, at least track it:
-touch "$REPO/claude/skills/<name>/.gitkeep"
+- Keep it global: move it into the sibling `~/Projects/Personal/claude-skills` repo and link it from there with that repo's `install.sh`, like `commit-message` and `estimate`.
+- Only needed inside this repo: move it to `skills/<name>` here and rerun the project-skill linking from `setup.sh`.
 
-# then re-link so it's never duplicated again:
-mv "$HOME/.claude/skills/<name>" "$HOME/.claude/skills/.pre-symlink-backup/<name>"  # reversible, don't rm -rf
-ln -s "$REPO/claude/skills/<name>" "$HOME/.claude/skills/<name>"
-```
-
-This matches the convention already used for skills like `commit-message`, `estimate`, etc., which symlink into the sibling `~/Projects/Personal/claude-skills` repo — the point is content lives in exactly one repo, `~/.claude/skills/<name>` is always just a pointer. `install-dev-setup` should set up the same symlinks on a fresh machine (see that skill).
+Never put a dev-setup skill in `~/.claude/skills`. Move the original to `~/.claude/skills/.pre-symlink-backup/<name>` (reversible); never `rm -rf` it.
 
 ### Claude config files
 

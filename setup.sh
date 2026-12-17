@@ -328,16 +328,6 @@ ok "claude-skills skills and agents linked"
 TEAM_SKILLS_DIR="$HOME/Projects/Institucional/claude-skills"
 [ -d "$TEAM_SKILLS_DIR" ] && "$CLAUDE_SKILLS_DIR/install.sh" --src "$TEAM_SKILLS_DIR" --only review,sec-audit,tdd,tester-pattern
 
-# Link dev-setup global skills (claude/skills)
-for skill_dir in "$REPO/claude/skills/"*/; do
-  skill_name="$(basename "$skill_dir")"
-  [ "$skill_name" = "llm-council" ] && continue
-  if [ -f "$skill_dir/SKILL.md" ]; then
-    ln -sfn "${skill_dir%/}" "$HOME/.claude/skills/${skill_name}"
-    ok "global skill '${skill_name}' linked"
-  fi
-done
-
 
 bash "$REPO/claude/skill-patches/apply.sh"
 
