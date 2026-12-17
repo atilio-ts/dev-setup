@@ -60,6 +60,8 @@ See [DEV_SETUP.md](DEV_SETUP.md) for the full setup guide.
 ├── skills/
 │   ├── install-dev-setup/    # Claude skill: interactive full dev environment installation guide
 │   │   └── SKILL.md           # project-scoped — discovered from cwd, not symlinked
+│   ├── optimize-setup/       # Claude skill: scan and clean every app against real project usage
+│   │   └── SKILL.md           # project-scoped — discovered from cwd, not symlinked
 │   └── sync-configuration/   # Claude skill: sync live machine config → this repo
 │       └── SKILL.md           # project-scoped — discovered from cwd, not symlinked
 └── spicetify/

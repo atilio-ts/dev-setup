@@ -99,13 +99,16 @@ REPO="$HOME/Projects/Personal/dev-setup"
 diff "$REPO/shell/zshrc"               "$HOME/.zshrc"                                              > /dev/null && echo "[ok] zshrc"             || echo "[DIFF] zshrc"
 diff "$REPO/shell/p10k.zsh"            "$HOME/.p10k.zsh"                                           > /dev/null && echo "[ok] p10k.zsh"          || echo "[DIFF] p10k.zsh"
 diff "$REPO/git/gitignore_global"      "$HOME/.gitignore_global"                                   > /dev/null && echo "[ok] gitignore_global"  || echo "[DIFF] gitignore_global"
-diff "$REPO/vscode/settings.json"      <(sed "s|/Users/$(whoami)/|\$HOME/|g" "$HOME/Library/Application Support/Code/User/settings.json") > /dev/null && echo "[ok] vscode/settings" || echo "[DIFF] vscode/settings.json"
+diff "$REPO/vscode/settings.json"      <(jq --indent 4 'del(."chat.instructionsFilesLocations", ."coderabbit.selfHostedUrl")' "$HOME/Library/Application Support/Code/User/settings.json" | sed "s|/Users/$(whoami)/|\$HOME/|g") > /dev/null && echo "[ok] vscode/settings" || echo "[DIFF] vscode/settings.json"
 diff "$REPO/atuin/config.toml"         "$HOME/.config/atuin/config.toml"                           > /dev/null && echo "[ok] atuin/config.toml" || echo "[DIFF] atuin/config.toml"
 diff "$REPO/gh/config.yml"             "$HOME/.config/gh/config.yml"                               > /dev/null && echo "[ok] gh/config.yml"     || echo "[DIFF] gh/config.yml"
 diff "$REPO/nvim/init.lua"             "$HOME/.config/nvim/init.lua"                               > /dev/null && echo "[ok] nvim/init.lua"     || echo "[DIFF] nvim/init.lua"
 diff "$REPO/spicetify/config-xpui.ini" <(sed "s|/Users/$(whoami)/|\$HOME/|g" "$HOME/.config/spicetify/config-xpui.ini") > /dev/null && echo "[ok] spicetify"         || echo "[DIFF] spicetify (likely version bump)"
 diff "$REPO/tmux/tmux.conf"            "$HOME/.tmux.conf"                                          > /dev/null && echo "[ok] tmux.conf"         || echo "[DIFF] tmux.conf"
+diff "$REPO/gradle/gradle.properties"  "$HOME/.gradle/gradle.properties"                           > /dev/null && echo "[ok] gradle.properties" || echo "[DIFF] gradle.properties"
 ```
+
+`firefox/user.js` can't be diffed from the terminal: macOS blocks reading the Firefox profile folder. Edit the repo copy and install it from Finder.
 
 ### Brewfile — installed-app manifest
 
@@ -287,13 +290,14 @@ cp "$HOME/.config/gh/config.yml"                                             "$R
 cp "$HOME/.config/nvim/init.lua"                                             "$REPO/nvim/init.lua"
 cp "$HOME/.config/nvim/lazy-lock.json"                                       "$REPO/nvim/lazy-lock.json"
 cp "$HOME/.tmux.conf"                                                        "$REPO/tmux/tmux.conf"
+cp "$HOME/.gradle/gradle.properties"                                         "$REPO/gradle/gradle.properties"
 ```
 
 VS Code and spicetify store absolute home paths; the repo keeps them as a literal `$HOME/`, which `setup.sh` expands on install:
 
 ```bash
 REPO="$HOME/Projects/Personal/dev-setup"
-sed "s|/Users/$(whoami)/|\$HOME/|g" "$HOME/Library/Application Support/Code/User/settings.json" > "$REPO/vscode/settings.json"
+jq --indent 4 'del(."chat.instructionsFilesLocations", ."coderabbit.selfHostedUrl")' "$HOME/Library/Application Support/Code/User/settings.json" | sed "s|/Users/$(whoami)/|\$HOME/|g" > "$REPO/vscode/settings.json"
 sed "s|/Users/$(whoami)/|\$HOME/|g" "$HOME/.config/spicetify/config-xpui.ini"                 > "$REPO/spicetify/config-xpui.ini"
 ```
 
@@ -385,6 +389,7 @@ Ask the user if they want to push to the remote before running `git push`.
 - **gitconfig `[alias]`**: the repo keeps the conventional-commit aliases (`feat`, `fix`, …) even when the live file lacks them; don't drop them on copy.
 - **gitconfig placeholders** — always restore `YOUR_NAME` / `YOUR_EMAIL` in the repo copy. The real values belong only in the live `~/.gitconfig`.
 - **REPO-ONLY files** — always check Step 2 before copying. Files in the repo that no longer exist locally usually mean the user intentionally removed them. Confirm before deleting.
+- **VS Code keys never tracked**: `chat.instructionsFilesLocations` (extensions add temp `/var/folders/...` paths) and the empty `coderabbit.selfHostedUrl`; the `jq del` in Steps 3 and 5 drops them.
 - **Spicetify diffs** are usually just version bumps from auto-updates — include them anyway to keep the snapshot current.
 - **settings.json unicode escapes** — if the Edit tool fails to match text in settings.json, the file may contain JSON unicode escapes (`&` for `&`, `>` for `>`). Use the Write tool to rewrite the whole file in that case.
 - **Pixel Agents hooks in settings.json** (`~/.pixel-agents/hooks/...`) — never copy them: `SETTINGS_FILTER` strips them, because they carry absolute home paths and the app reinstalls them after its own approval prompt. Its config and layout are tracked under `pixel-agents/` instead.
