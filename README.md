@@ -53,6 +53,7 @@ See [DEV_SETUP.md](DEV_SETUP.md) for the full setup guide.
 │   └── config.toml           # ~/.config/atuin/config.toml
 ├── logitech-ghub/
 │   └── apply-c920-settings.sh # C920 webcam exposure preset in G HUB (run after G HUB's first launch)
+├── pixel-agents/             # ~/.pixel-agents/ settings and office layout (copied, not linked)
 ├── launchagents/
 │   ├── com.atilio.brew-upgrade.plist  # ~/Library/LaunchAgents/ (daily brew upgrade)
 │   └── homebrew.asimov.plist          # ~/Library/LaunchAgents/ (exclude brew from Time Machine)
@@ -73,6 +74,6 @@ cd dev-setup
 bash setup.sh
 ```
 
-The script handles: Homebrew and all packages, Oh My Zsh, shell config, git, project repos, Neovim, nano, vim, tmux, Gradle, Firefox, atuin, gh, VS Code settings, iTerm2 and Terminal.app themes, opencode, omp, Claude Code (config, hooks, rules, commands, plugins, skills, MCP servers), code-review-graph and its patches, spicetify, LaunchAgents (asimov, daily brew upgrade), navi cheatsheets, claude-code-stats, Postman CLI, SonarQube CLI, and macOS Dock settings.
+The script handles: Homebrew and all packages, Oh My Zsh, shell config, git, project repos, Neovim, nano, vim, tmux, Gradle, Firefox, atuin, gh, VS Code settings, iTerm2 and Terminal.app themes, opencode, omp, Claude Code (config, hooks, rules, commands, plugins, skills, MCP servers), code-review-graph and its patches, spicetify, LaunchAgents (asimov, daily brew upgrade), navi cheatsheets, Pixel Agents, claude-code-stats, Postman CLI, SonarQube CLI, and macOS Dock settings.
 
 See DEV_SETUP.md for anything that requires manual steps (Docker, JetBrains, Java JDKs, Claude skills).

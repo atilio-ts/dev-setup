@@ -1,6 +1,6 @@
 # Developer Setup — Atilio Villalba
 
-> Last updated: 2026-12-08
+> Last updated: 2026-12-17
 > Goal: replicate this exact environment on a new macOS (Apple Silicon) machine from scratch.
 
 ---
@@ -24,6 +24,7 @@
 15. [Claude Code](#15-claude-code)
 16. [Spicetify](#16-spicetify)
 17. [Claude Code Stats](#17-claude-code-stats)
+    - [Pixel Agents](#pixel-agents)
 18. [opencode](#18-opencode)
 19. [omp](#19-omp)
 
@@ -1856,6 +1857,29 @@ This keeps the dashboard up to date in the background. Open `public/index.html` 
 
 > If this ever misfires silently again: failures land as local mail (`mail -H` at the shell, or `cat /var/mail/$USER`), not anywhere visible in Claude Code or the dashboard itself.
 
+### Pixel Agents
+
+Pixel art office in the browser where each Claude Code session shows up as an animated character. Standalone CLI, no VS Code extension.
+
+**Repo:** https://github.com/pixel-agents-hq/pixel-agents
+
+```bash
+/opt/homebrew/bin/npm install -g pixel-agents
+pixel-agents          # alias for: pixel-agents --port 3100 (shell/zshrc)
+```
+
+It binds to `127.0.0.1` by default; the fixed port keeps the tokened URL stable for a bookmark. Never start it with `--host 0.0.0.0`: the office includes a terminal on this machine.
+
+Settings live in `~/.pixel-agents/config.json` and the office layout (custom views, furniture, Areas) in `~/.pixel-agents/layout.json`. Both are copied from `pixel-agents/` by `setup.sh` when absent, and `sync-configuration` copies them back. `layout.json` only exists after the layout is edited. Settings are stored per host (`standalone` for the CLI, `vscode` for the extension); top-level keys are dropped by the app. Tracked settings:
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| `standalone.watchAllSessions` | `true` | Sessions run from many repos, not one workspace |
+| `standalone.permissionMode` | `auto` | Agents launched from the office use auto mode; never `skip` |
+| `standalone.soundEnabled` | `true` | Chime when an agent finishes or waits for input |
+
+Leave **Usage Bars** off: turning it on wraps the custom `statusLine`. On first launch approve **Instant Detection (Hooks)** in Settings; the app writes its hooks into `~/.claude/settings.json` with absolute paths, so the sync strips them from the repo copy.
+
 ---
 
 ## 18. opencode
@@ -1971,6 +1995,7 @@ Extensions and `config.yml` are read when omp starts: reopen it after changing t
 [ ] Import .ovpn profile into OpenVPN Connect after install
 [ ] Firefox Developer Edition: open it once, close it, then bash setup.sh (or cp firefox/user.js into the profile); install uBlock Origin + import the yokoffing Privacy Essentials list; set a Primary Password (see section 9b)
 [ ] Sign in to: GitHub Desktop, Postman, Zoom, Logi Options+, Logitech G HUB
+[ ] Open G HUB once with the C920 plugged in, then bash logitech-ghub/apply-c920-settings.sh (see section 14 — Input Devices)
 [ ] Clone claude-code-stats: git clone https://github.com/AeternaLabsHQ/claude-code-stats ~/Projects/Github/claude-code-stats
 [ ] Configure claude-code-stats: cp config.example.json config.json → edit plan_history
 [ ] Set up cron job: */10 * * * * cd ~/Projects/Github/claude-code-stats && /opt/homebrew/bin/python3 extract_stats.py 2>&1 >> update.log
@@ -1982,4 +2007,3 @@ Extensions and `config.yml` are read when omp starts: reopen it after changing t
 [ ] Install omp: brew install can1357/tap/omp → bash setup.sh (links the config, installs the plugins) → omp login (anthropic, opencode-go, deepseek) → /token-optimizer enable → export CONTEXT7_API_KEY
 [ ] Set up aws-vault profiles: aws-vault add <profile>
 ```
-[ ] Open G HUB once with the C920 plugged in, then bash logitech-ghub/apply-c920-settings.sh (see section 14 — Input Devices)

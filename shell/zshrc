@@ -101,6 +101,7 @@ alias watch='viddy'
 alias lg='lazygit'
 alias lzd='lazydocker'
 alias omp-plan='omp --model @plan --plan-yolo --plan-yolo-into @task'
+alias pixel-agents='pixel-agents --port 3100'
 
 # Added by LM Studio CLI (lms)
 export PATH="$PATH:$HOME/.lmstudio/bin"

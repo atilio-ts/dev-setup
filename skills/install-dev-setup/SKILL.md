@@ -59,7 +59,7 @@ cd ~/Projects/Personal/dev-setup
 
 ## Step 2 — Run setup.sh
 
-Run the automated setup script. This handles Homebrew, brew packages, shell, git, Neovim, nano, vim, atuin, gh, VS Code settings, Claude Code config, Spicetify, LaunchAgents, navi, macOS Dock, Claude plugins and skills, MCP servers (filestash, code-review-graph, context7, teams), and claude-code-stats.
+Run the automated setup script. This handles Homebrew, brew packages, shell, git, Neovim, nano, vim, atuin, gh, VS Code settings, Claude Code config, Spicetify, LaunchAgents, navi, macOS Dock, Claude plugins and skills, MCP servers (filestash, code-review-graph, context7, teams), Pixel Agents, and claude-code-stats.
 
 ```bash
 cd ~/Projects/Personal/dev-setup && bash setup.sh
@@ -291,8 +291,9 @@ Present a final summary: what's configured, what still needs manual attention.
 - **mise**: Default runtime version manager — Node, Java, and Python. The primary machine uses jenv + fnm instead (see `DEV_SETUP.md`).
 - **Agents**: No custom agents are installed. The `~/.claude/agents/` directory should be empty.
 - **Plugins**: 5 active plugins: `coderabbit`, `context-mode`, `token-optimizer`, `caveman`, `ponytail`. No ECC or fullstack-dev-skills.
-- **Hooks**: 8 hooks total — `pre-bash.sh` (safety guards), `pre-websearch.sh` (search guard), `post-edit-encoding.sh` (encoding check), `context-mode-cache-heal.mjs` (SessionStart, fixes plugin cache path bug), `code-review-graph-guard.sh` (nudges toward code-review-graph over Glob/Grep), `file-stash-guard.sh` (nudges toward file-stash reads), `prefer-search-tools-guard.sh` (nudges toward rg/fd over grep/find), `session-start-tool-reminders.sh` (SessionStart, prints tool-priority reminders). `settings.json` additionally wires `pixel-agents`/iTerm2 integrations — see "Verify hooks are executable" above.
+- **Hooks**: 8 hooks total — `pre-bash.sh` (safety guards), `pre-websearch.sh` (search guard), `post-edit-encoding.sh` (encoding check), `context-mode-cache-heal.mjs` (SessionStart, fixes plugin cache path bug), `code-review-graph-guard.sh` (nudges toward code-review-graph over Glob/Grep), `file-stash-guard.sh` (nudges toward file-stash reads), `prefer-search-tools-guard.sh` (nudges toward rg/fd over grep/find), `session-start-tool-reminders.sh` (SessionStart, prints tool-priority reminders). `settings.json` additionally wires iTerm2 integrations — see "Verify hooks are executable" above.
 - **Spicetify**: Requires Spotify to be installed first. Theme (Comfy) needs to be installed via Spicetify Marketplace after first launch.
+- **Pixel Agents**: `setup.sh` installs it with npm and restores `~/.pixel-agents/config.json` (and `layout.json` if tracked). Run `pixel-agents` (aliased to port 3100), open the printed URL and approve **Settings → Instant Detection (Hooks)** once: the app writes its own hooks into `~/.claude/settings.json`.
 - **claude-code-stats**: Config file at `~/Projects/Github/claude-code-stats/config.json` — update `display_name` and `plan_history` after install.
 - **CONTEXT7_API_KEY**: Needed only to register the context7 MCP. Without it, `setup.sh` skips context7 and prints a warning.
 - **atuin login**: Requires an atuin account. History sync is optional — atuin works offline without login.

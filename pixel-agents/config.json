@@ -1,0 +1,97 @@
+{
+  "vscode": {
+    "soundEnabled": true,
+    "sound": {
+      "volume": 50,
+      "turnDone": true,
+      "waitingForInput": true,
+      "permissionRequest": true
+    },
+    "agentLabel": {
+      "resting": {
+        "statuses": [],
+        "parts": [
+          "dot",
+          "name",
+          "teamRole",
+          "activity",
+          "directory",
+          "branch",
+          "gauge"
+        ]
+      },
+      "hovered": {
+        "parts": [
+          "dot",
+          "name",
+          "teamRole",
+          "activity",
+          "directory",
+          "branch",
+          "gauge"
+        ]
+      },
+      "size": "normal",
+      "restingOpacity": 75,
+      "permissionBubble": true
+    },
+    "ghostHeadlessAgents": false,
+    "watchAllSessions": false,
+    "showAreas": false,
+    "areaMappings": {},
+    "permissionMode": "auto",
+    "showHostDirectories": false,
+    "uploadDirectory": ""
+  },
+  "standalone": {
+    "soundEnabled": true,
+    "sound": {
+      "volume": 50,
+      "turnDone": true,
+      "waitingForInput": true,
+      "permissionRequest": true
+    },
+    "agentLabel": {
+      "resting": {
+        "statuses": [],
+        "parts": [
+          "dot",
+          "name",
+          "teamRole",
+          "activity",
+          "directory",
+          "branch",
+          "gauge"
+        ]
+      },
+      "hovered": {
+        "parts": [
+          "dot",
+          "name",
+          "teamRole",
+          "activity",
+          "directory",
+          "branch",
+          "gauge"
+        ]
+      },
+      "size": "normal",
+      "restingOpacity": 75,
+      "permissionBubble": true
+    },
+    "ghostHeadlessAgents": false,
+    "watchAllSessions": true,
+    "showAreas": false,
+    "areaMappings": {},
+    "permissionMode": "auto",
+    "showHostDirectories": false,
+    "uploadDirectory": ""
+  },
+  "externalAssets": [],
+  "hooksEnabled": {
+    "claude": true
+  },
+  "directories": [],
+  "recentCharacters": [],
+  "officeMcpConsent": "declined"
+}

@@ -4,7 +4,7 @@ version: 2.0.0
 description: |
   Sync the live machine configuration into the dev-setup backup repo.
   Diffs all tracked config files (Claude, shell, git, nvim, vscode, atuin,
-  gh, spicetify) between the live system and the repo, flags regressions,
+  gh, spicetify, pixel-agents) between the live system and the repo, flags regressions,
   copies live → repo, updates DEV_SETUP.md, and commits the result.
   Also the manual backup of ~/.claude/settings.json: the live file is a regular
   file and claude/settings.json is a copy refreshed here after a sensitive-data check.
@@ -73,7 +73,8 @@ done
 ```
 
 ```bash
-diff <(jq -S . "$HOME/.claude/settings.json") <(jq -S . "$REPO/claude/settings.json") > /dev/null && echo "[ok] settings.json" || echo "[DIFF] settings.json"
+SETTINGS_FILTER='del(.env.SKILL_SOURCES, .env.SETUP_BACKLOG) | if .hooks then .hooks |= (map_values(map(.hooks |= map(select((.command // "") | test("pixel-agents") | not))) | map(select(.hooks | length > 0))) | with_entries(select(.value | length > 0))) else . end'
+diff <(jq -S "$SETTINGS_FILTER" "$HOME/.claude/settings.json") <(jq -S . "$REPO/claude/settings.json") > /dev/null && echo "[ok] settings.json" || echo "[DIFF] settings.json"
 ```
 
 Before committing, confirm nothing staged carries organization-specific hosts, the username, or credentials (this repo is public). Run it over the whole staged diff, not only `claude/settings.json`:
@@ -86,6 +87,8 @@ git -C "$HOME/Projects/Personal/dev-setup" diff --cached -U0 | grep '^+[^+]' \
 Any hit is a leak. Hook commands in `settings.json` use `$HOME` and permission rules use `~/`: keep new ones in that form on the live file too.
 
 `env.SKILL_SOURCES` and `env.SETUP_BACKLOG` are machine-only: they name local folders, so they live only in the live `~/.claude/settings.json` and Step 5 strips them from the repo copy.
+
+The Pixel Agents hooks (commands that run `~/.pixel-agents/hooks/claude-hook.js`) are app-managed: the app writes them with absolute paths once the user approves them in its UI, and checks them by exact match. `SETTINGS_FILTER` strips them from the repo copy; on a new machine the app offers to install them again on first launch.
 
 ### Other configs
 
@@ -173,6 +176,26 @@ omp plugin list 2>&1 | head -20   # compare with omp/plugins.txt
 
 Memories (`~/Projects/claude-memories`, private, local only — never copy it into this repo): run `./sync.sh` there to mirror `~/.claude/projects/*/memory` and `~/.omp/agent/memories`, and commit it separately only when the user authorizes it.
 
+Pixel Agents (`~/.pixel-agents`) — the app saves by writing a temp file and renaming it, so these are copies, never symlinks. Only the settings and the office layout are config. `config.json` keeps settings per host under `standalone` and `vscode`; this setup uses `standalone`, so edit those keys, never top-level ones (the app drops unknown top-level keys):
+
+```bash
+REPO="$HOME/Projects/Personal/dev-setup"
+for f in config.json layout.json; do
+  live="$HOME/.pixel-agents/$f"
+  [ -f "$live" ] || continue
+  diff <(jq -S 'del(.standalone.lastSeenVersion, .vscode.lastSeenVersion, .standalone.discordInvite, .vscode.discordInvite, .hooksConsent)' "$live" | sed "s|/Users/$(whoami)/|\$HOME/|g") <(jq -S . "$REPO/pixel-agents/$f" 2>/dev/null) > /dev/null \
+    && echo "[ok] pixel-agents/$f" || echo "[DIFF] pixel-agents/$f"
+done
+for p in "$HOME/.pixel-agents/"*; do
+  n=$(basename "$p")
+  case "$n" in config.json|layout.json|standalone-token|server.json|servers|mcp|standalone-state.json|conversations.json|worktrees.json|worktree-agents.json|usage-limits.json|uploads|hooks) ;;
+    *) echo "[NEW?] pixel-agents/$n — untracked, ask the user whether it is customization worth keeping" ;;
+  esac
+done
+```
+
+> Never copy `standalone-token`, `server.json`, `servers/`, `mcp/` (per-agent keys), `standalone-state.json`, `conversations.json`, `worktrees*.json`, `usage-limits.json`, `uploads/` or `hooks/`: runtime state or secrets. For a `[NEW?]` entry the user wants kept (e.g. `characters.json`, `wardrobe-items.json`, `imported-assets/`), copy it to `pixel-agents/` and add it to the restore loop in `setup.sh`.
+
 Gitconfig — exclude machine-specific noise before comparing:
 
 ```bash
@@ -225,11 +248,23 @@ Copy `settings.json` if Step 3 reported `[DIFF]`, then run the sensitive-data ch
 
 ```bash
 REPO="$HOME/Projects/Personal/dev-setup"
-jq 'del(.env.SKILL_SOURCES, .env.SETUP_BACKLOG)' "$HOME/.claude/settings.json" > "$REPO/claude/settings.json.tmp" \
+SETTINGS_FILTER='del(.env.SKILL_SOURCES, .env.SETUP_BACKLOG) | if .hooks then .hooks |= (map_values(map(.hooks |= map(select((.command // "") | test("pixel-agents") | not))) | map(select(.hooks | length > 0))) | with_entries(select(.value | length > 0))) else . end'
+jq "$SETTINGS_FILTER" "$HOME/.claude/settings.json" > "$REPO/claude/settings.json.tmp" \
   && mv "$REPO/claude/settings.json.tmp" "$REPO/claude/settings.json"
 ```
 
-Never use a plain `cp` here: it publishes the machine-only `env` keys.
+Never use a plain `cp` here: it publishes the machine-only `env` keys and the Pixel Agents hooks.
+
+### Pixel Agents
+
+For each `[DIFF]` in `pixel-agents/`, copy without `lastSeenVersion`/`discordInvite` (UI state) and `hooksConsent` (per-machine approval, so a new machine asks again), with home paths portabilized:
+
+```bash
+REPO="$HOME/Projects/Personal/dev-setup"
+f="layout.json"   # the file reported as [DIFF]
+mkdir -p "$REPO/pixel-agents"
+jq 'del(.standalone.lastSeenVersion, .vscode.lastSeenVersion, .standalone.discordInvite, .vscode.discordInvite, .hooksConsent)' "$HOME/.pixel-agents/$f" | sed "s|/Users/$(whoami)/|\$HOME/|g" > "$REPO/pixel-agents/$f"
+```
 
 The other items are symlinks, so the repo already holds the live files. Only repair a link reported as `[BROKEN LINK]` in Step 3 — move the live version into the repo, then re-link it:
 
@@ -352,4 +387,4 @@ Ask the user if they want to push to the remote before running `git push`.
 - **REPO-ONLY files** — always check Step 2 before copying. Files in the repo that no longer exist locally usually mean the user intentionally removed them. Confirm before deleting.
 - **Spicetify diffs** are usually just version bumps from auto-updates — include them anyway to keep the snapshot current.
 - **settings.json unicode escapes** — if the Edit tool fails to match text in settings.json, the file may contain JSON unicode escapes (`&` for `&`, `>` for `>`). Use the Write tool to rewrite the whole file in that case.
-- **Third-party tool hooks in settings.json** (e.g. `~/.pixel-agents/...`) — copy as-is, it's a faithful machine snapshot and is written to no-op safely when its server/registry is absent. Note in DEV_SETUP.md that these are optional integrations tied to tools this repo's `setup.sh` doesn't install — a new machine's owner decides independently whether to set them up.
+- **Pixel Agents hooks in settings.json** (`~/.pixel-agents/hooks/...`) — never copy them: `SETTINGS_FILTER` strips them, because they carry absolute home paths and the app reinstalls them after its own approval prompt. Its config and layout are tracked under `pixel-agents/` instead.

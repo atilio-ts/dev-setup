@@ -392,6 +392,20 @@ else
   warn "Claude Code not found — install it first, then re-run to register MCP servers"
 fi
 
+# ─── Pixel Agents ────────────────────────────────────────────────────────────
+step "Pixel Agents"
+/opt/homebrew/bin/npm install -g pixel-agents 2>/dev/null && ok "pixel-agents installed" || warn "pixel-agents install failed"
+mkdir -p "$HOME/.pixel-agents"
+for f in config.json layout.json; do
+  [ -f "$REPO/pixel-agents/$f" ] || continue
+  if [ ! -f "$HOME/.pixel-agents/$f" ]; then
+    sed "s|\$HOME/|$HOME/|g" "$REPO/pixel-agents/$f" > "$HOME/.pixel-agents/$f"
+    ok "~/.pixel-agents/$f restored"
+  else
+    ok "~/.pixel-agents/$f already exists"
+  fi
+done
+
 # ─── claude-code-stats ───────────────────────────────────────────────────────
 step "claude-code-stats"
 STATS_DIR="$HOME/Projects/Github/claude-code-stats"
