@@ -59,6 +59,8 @@ pull_one() {
     failed=$(restore_clashes "$d")
     printf 'STASH\t%s\t%s\t%s\t%s\n' "$name" "$branch" "$used" \
       "$old->$new, clash in ${clashes}- local changes in stash ${stash_after:0:10}${failed:+, NOT restored: $failed}"
+  elif echo "$out" | grep -q "no such ref was fetched"; then
+    printf 'FAIL\t%s\t%s\t%s\t%s\n' "$name" "$branch" "$used" "upstream branch deleted (merged?)"
   elif [ $rc -ne 0 ]; then
     printf 'FAIL\t%s\t%s\t%s\t%s\n' "$name" "$branch" "$used" \
       "$(echo "$out" | grep -iE 'error|fatal|diverg|not possible|timed out|conflict' | head -1 | cut -c1-120)"
