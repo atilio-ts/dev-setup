@@ -25,12 +25,21 @@ echo "Stopping G HUB (UI, agent, tray)..."
 for pid in $(pgrep -u "$(id -u)" -f "$GHUB_PATTERN" || true); do
   kill "$pid" 2>/dev/null || true   # lghub_updater runs as root and is left alone; it does not write settings.db
 done
-for _ in $(seq 15); do
-  pgrep -u "$(id -u)" -f "$GHUB_PATTERN" >/dev/null || break
-  sleep 1
-done
-if pgrep -u "$(id -u)" -f "$GHUB_PATTERN" >/dev/null; then
-  echo "G HUB is still running after 15 s; nothing was changed." >&2
+wait_ghub_exit() {
+  for _ in $(seq "$1"); do
+    pgrep -u "$(id -u)" -f "$GHUB_PATTERN" >/dev/null || return 0
+    sleep 1
+  done
+  return 1
+}
+if ! wait_ghub_exit 10; then
+  echo "G HUB did not quit; forcing it..."
+  for pid in $(pgrep -u "$(id -u)" -f "$GHUB_PATTERN" || true); do
+    kill -KILL "$pid" 2>/dev/null || true
+  done
+fi
+if ! wait_ghub_exit 5; then
+  echo "G HUB is still running after a forced quit; nothing was changed." >&2
   exit 1
 fi
 
