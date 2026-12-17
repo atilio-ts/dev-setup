@@ -217,6 +217,15 @@ user_pref("security.enterprise_roots.enabled", true);
 user_pref("browser.startup.page", 3);
 user_pref("dom.security.https_only_mode_pbm", true);
 
+// memoria: equipo de 16 GB con IDEs y Docker abiertos
+user_pref("browser.tabs.unloadOnLowMemory", true);
+user_pref("dom.ipc.processCount.webIsolated", 1);
+user_pref("dom.ipc.processPrelaunch.enabled", false);
+user_pref("browser.sessionhistory.max_total_viewers", 2);
+user_pref("browser.newtab.preload", false);
+user_pref("browser.sessionstore.restore_pinned_tabs_on_demand", true);
+user_pref("browser.sessionstore.interval", 300000);
+
 
 /****************************************************************************
  * END: BETTERFOX                                                           *

@@ -169,7 +169,6 @@ brew install --cask \
   itermai \
   itsycal \
   keystore-explorer \
-  lm-studio \
   logi-options+ \
   logitech-g-hub \
   mattermost \
@@ -334,10 +333,6 @@ alias cat='bat --paging=never'
 alias watch='viddy'
 alias lg='lazygit'
 alias lzd='lazydocker'
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:$HOME/.lmstudio/bin"
-# End of LM Studio CLI section
 
 export PATH=$PATH:$HOME/.spicetify
 ```
@@ -580,7 +575,7 @@ mise use --global java@corretto-24
 
 ### Gradle user properties
 
-Config lives at `~/.gradle/gradle.properties` and applies to every project, whichever JDK manager (mise or jenv) provides Java. `org.gradle.configuration-cache=true` reuses the configuration phase between builds; a project with an incompatible plugin can opt out with `org.gradle.configuration-cache=false` in its own `gradle.properties`.
+Config lives at `~/.gradle/gradle.properties` and applies to every project, whichever JDK manager (mise or jenv) provides Java. `org.gradle.configuration-cache=true` reuses the configuration phase between builds; a project with an incompatible plugin can opt out with `org.gradle.configuration-cache=false` in its own `gradle.properties`. `org.gradle.daemon.idletimeout=900000` stops a daemon after 15 idle minutes instead of 3 hours: every Gradle version keeps its own daemon with a 2 GB heap, which adds up while IntelliJ, Rider and Docker are open.
 
 ```bash
 mkdir -p ~/.gradle
@@ -741,6 +736,13 @@ Installed with the `firefox@developer-edition` cask. Settings come from [Betterf
 | `security.enterprise_roots.enabled` | `true` | trust root certificates installed in macOS (VPN / corporate proxy CA) |
 | `browser.startup.page` | `3` | restore tabs on startup |
 | `dom.security.https_only_mode_pbm` | `true` | HTTPS-only in private windows too |
+| `browser.tabs.unloadOnLowMemory` | `true` | unload tabs before macOS starts swapping |
+| `dom.ipc.processCount.webIsolated` | `1` | one content process per site instead of several |
+| `dom.ipc.processPrelaunch.enabled` | `false` | no spare content process kept in memory |
+| `browser.sessionhistory.max_total_viewers` | `2` | fewer pages cached for Back/Forward |
+| `browser.newtab.preload` | `false` | don't preload the new tab page |
+| `browser.sessionstore.restore_pinned_tabs_on_demand` | `true` | pinned tabs load when first opened |
+| `browser.sessionstore.interval` | `300000` | save the session every 5 minutes |
 
 `setup.sh` copies it into the `*.dev-edition-default` profile. Open Firefox once first so the profile exists, then close it before copying, otherwise Firefox rewrites `prefs.js` on exit.
 
@@ -765,6 +767,11 @@ The guidelines are at [yokoffing/filterlists](https://github.com/yokoffing/filte
 - Set a Primary Password: Settings → Privacy & Security → Use a Primary Password. Store it outside Firefox; if it is lost, saved logins cannot be recovered.
 - Enable "Require device sign in to manage passwords".
 - Secure DNS (DoH) is not configured; it can conflict with the OpenVPN DNS.
+- The terminal can't read the profile folder (macOS privacy protection), so `setup.sh` may fail to copy `user.js`. Copy it from Finder: `about:support` → Profile Folder → Show in Finder.
+
+### Extensions
+
+Kept to the minimum, since every extension injects scripts into every tab: uBlock Origin, Consent-O-Matic, Multi-Account Containers, Auto Tab Discard (unload tabs after ~15 idle minutes), Clockify, React Developer Tools, LanguageTool, Authenticator, Tab Session Manager, Imagus and Save webP as PNG. Don't add another ad or tracker blocker (Privacy Badger, DuckDuckGo, Malwarebytes, ClearURLs): uBlock Origin and Betterfox already cover them. Firefox already formats JSON, so no JSON formatter either.
 
 ---
 
@@ -777,6 +784,10 @@ The guidelines are at [yokoffing/filterlists](https://github.com/yokoffing/filte
 - Install: `brew install --cask docker-desktop`
 
 No custom daemon config. Docker Compose is bundled with Docker Desktop.
+
+### Resources
+
+Settings → Resources: **4 GB** memory and **8 CPUs** (the machine has 16 GB and 12 cores; local containers use a few hundred MB and the IDEs need the rest). Resource Saver stays on, so the VM pauses when idle. Docker is not a login item; start it when needed. Clean the build cache with `docker builder prune -f` and dangling images with `docker image prune -f`. Never prune volumes: local databases live there.
 
 Docker CLI completions are added in `.zshrc`:
 ```zsh
@@ -799,6 +810,19 @@ Installed directly via brew cask (one cask per IDE, no JetBrains Toolbox):
 brew install --cask intellij-idea rider webstorm
 ```
 
+### Memory and plugins
+
+- IntelliJ heap: `-Xmx4096m` in `~/Library/Application Support/JetBrains/IntelliJIdea<version>/idea.vmoptions`. It's a cap, not a reservation.
+- Keep the Kotlin plugin enabled in IntelliJ: several projects use `build.gradle.kts`.
+- Disable plugins with no matching project (Big Data Tools, Kafka, Jupyter, Kubernetes, PHP, Flutter, Protocol Buffers, Serial Monitor, Mercurial, Subversion, Perforce, JetBrains Academy). Bundled plugins only turn off through `disabled_plugins.txt`; deleting their folder brings back the built-in copy.
+- The bundled code-assistant plugins stay off in every IDE.
+- Rider: solution-wide analysis is off by default; keep it off on large solutions.
+- After an IDE upgrade, delete the old version folders under `~/Library/Application Support/JetBrains` and `~/Library/Caches/JetBrains` (several GB each).
+
+### .NET SDKs
+
+Keep only the SDKs the projects target, newest patch of each (snapshot of 2026-12, bump on each update): `2.1.818` (one `netcoreapp2.1` legacy API), `7.0.410` (net7 projects), `8.0.416` (net8) and the latest (`10.0.100`). Runtimes: newest patch of 2.1, 7, 8, 9 and 10. Older patches live in `/usr/local/share/dotnet/{sdk,shared/*}` and need `sudo` to delete.
+
 ---
 
 ## 12. VS Code
@@ -819,81 +843,22 @@ Cmd+Shift+P → "Shell Command: Install 'code' command in PATH"
 | Icon theme | vscode-icons |
 | Sidebar | Right side |
 | Formatter (JS/TS/HTML/JSON) | Prettier |
-| Default formatter | trunk.io |
 | Tab width (Prettier) | 4 |
 | Auto save | afterDelay |
 | Bracket pair colorization | enabled |
-| Copilot | enabled (except plaintext) |
 | Claude Code | panel location |
+| Java runtimes | `java.configuration.runtimes` maps JavaSE-1.8/17/21/23/24/25 to the Corretto JDKs, 25 by default. The paths are this machine's JDK patch folders: regenerate them from `/usr/libexec/java_home -V` on a new machine |
+| Untrusted files | `prompt` |
 
 ### Extensions
 
-Key extensions (the full set of ~150 is tracked as `vscode` entries in `git/Brewfile` and installed by `brew bundle`):
+The full set (98) is tracked as `vscode` entries in `git/Brewfile` and installed by `brew bundle`. Only extensions that match the stack (Java/Spring, .NET, TypeScript/React, Docker, PostgreSQL, OpenAPI) stay; built-in features (tag closing, bracket colors, JSON formatting, image paste) don't get an extension.
 
 ```bash
-code --install-extension aaron-bond.better-comments
-code --install-extension alefragnani.bookmarks
-code --install-extension anthropic.claude-code
-code --install-extension bradlc.vscode-tailwindcss
-code --install-extension chakrounanas.turbo-console-log
-code --install-extension christian-kohler.npm-intellisense
-code --install-extension christian-kohler.path-intellisense
-code --install-extension coderabbit.coderabbit-vscode
-code --install-extension dbaeumer.vscode-eslint
-code --install-extension docker.docker
-code --install-extension donjayamanne.githistory
-code --install-extension dsznajder.es7-react-js-snippets
-code --install-extension eamodio.gitlens
-code --install-extension editorconfig.editorconfig
-code --install-extension esbenp.prettier-vscode
-code --install-extension ethansk.restore-terminals
-code --install-extension formulahendry.auto-close-tag
-code --install-extension formulahendry.auto-rename-tag
-code --install-extension formulahendry.code-runner
-code --install-extension github.vscode-github-actions
-code --install-extension github.vscode-pull-request-github
-code --install-extension hediet.vscode-drawio
-code --install-extension ionutvmi.path-autocomplete
-code --install-extension johnpapa.vscode-peacock
-code --install-extension mhutchie.git-graph
-code --install-extension mikestead.dotenv
-code --install-extension ms-azuretools.vscode-docker
-code --install-extension ms-dotnettools.csdevkit
-code --install-extension ms-dotnettools.vscode-dotnet-runtime
-code --install-extension ms-kubernetes-tools.vscode-kubernetes-tools
-code --install-extension ms-python.python
-code --install-extension ms-python.vscode-pylance
-code --install-extension ms-vscode-remote.remote-containers
-code --install-extension ms-vscode-remote.remote-ssh
-code --install-extension ms-vscode.cpptools
-code --install-extension naumovs.color-highlight
-code --install-extension oderwat.indent-rainbow
-code --install-extension oracle.oracle-java
-code --install-extension pawelgrzybek.gatito-theme
-code --install-extension pkief.material-icon-theme
-code --install-extension prisma.prisma
-code --install-extension redhat.java
-code --install-extension redhat.vscode-xml
-code --install-extension redhat.vscode-yaml
-code --install-extension redis.redis-for-vscode
-code --install-extension ritwickdey.liveserver
-code --install-extension shd101wyy.markdown-preview-enhanced
-code --install-extension sonarsource.sonarlint-vscode
-code --install-extension usernamehw.errorlens
-code --install-extension vmware.vscode-spring-boot
-code --install-extension vscjava.vscode-gradle
-code --install-extension vscjava.vscode-java-debug
-code --install-extension vscjava.vscode-java-pack
-code --install-extension vscjava.vscode-maven
-code --install-extension vscjava.vscode-spring-boot-dashboard
-code --install-extension vscjava.vscode-spring-initializr
-code --install-extension vscode-icons-team.vscode-icons
-code --install-extension wallabyjs.console-ninja
-code --install-extension wix.vscode-import-cost
-code --install-extension yoavbls.pretty-ts-errors
-code --install-extension yzhang.markdown-all-in-one
-code --install-extension ziyasal.vscode-open-in-github
+brew bundle install --file=git/Brewfile
 ```
+
+This installs the whole Brewfile (formulae and casks too), not only the extensions.
 
 > Alternatively, enable **Settings Sync** (`Cmd+Shift+P` → "Settings Sync: Turn On") and sign in with the same GitHub account — extensions, settings, and keybindings will sync automatically.
 
@@ -1212,6 +1177,8 @@ Universal database GUI. Supports PostgreSQL, MySQL, SQLite, Oracle, SQL Server, 
 
 Config and connection data live at `~/Library/DBeaverData/workspace6/`. No automated restore — reconnect to databases manually after install. Connection passwords are stored in the system keychain.
 
+Performance: raise the heap to `-Xmx2048m` in `/Applications/DBeaver.app/Contents/Eclipse/dbeaver.ini` (every DBeaver update resets it). On remote PostgreSQL connections over VPN turn off **Show all databases**, so connecting doesn't open one connection per database.
+
 #### Redis Insight `v3.8.0` — `brew install --cask redis-insight`
 
 Redis GUI for browsing keys, running commands, and profiling. Config at `~/Library/Application Support/RedisInsight/config.json`.
@@ -1258,7 +1225,7 @@ Push-to-talk speech-to-text. No config to restore — set the trigger hotkey onc
 |-----|---------|---------|-------|
 | Zoom | 7.2.1 | `brew install --cask zoom` | Work video calls |
 | Microsoft Teams | 26225.1708 | `brew install --cask microsoft-teams` | Work meetings — needs `sudo` (pkg installer), can't run headless |
-| Mattermost | 6.3.0 | `brew install --cask mattermost` | Team chat |
+| Mattermost | 6.3.0 | `brew install --cask mattermost` | Team chat — metrics and error reporting off (`enableMetrics`, `enableSentry` in `config.json`) |
 
 ---
 
@@ -1518,6 +1485,7 @@ If a tool is not installed, its hook is a no-op.
 
 - `sync-configuration` — syncs live machine config back to this repo (run periodically to keep backup current)
 - `install-dev-setup` — interactive step-by-step guide to install this full dev environment on a new machine
+- `optimize-setup` — scans every app (editors, IDEs, DBeaver, Docker, Firefox, Spotify, chat apps, SDKs, caches) against what the projects use, cleans it up after approval and backs the result up here
 
 **dev-setup global skills** — stored in this repo under `claude/skills/`, symlinked into `~/.claude/skills/` (personal skills that don't have a home in the separate `claude-skills` repo):
 
@@ -1571,7 +1539,7 @@ npx -y skills remove -g -y -s <name>
 
 To patch another skill, add `<skill>.description` with the new text on one line. Skills with a multi-line (`>`/`|`) description are rejected.
 
-> `sync-configuration` and `install-dev-setup` are not linked into `~/.claude/skills`: `setup.sh` links them into the repo's own `.claude/skills/` and `.omp/skills/` (both excluded locally), so Claude Code and omp only see them while working inside this repo.
+> `sync-configuration`, `install-dev-setup` and `optimize-setup` are not linked into `~/.claude/skills`: `setup.sh` links them into the repo's own `.claude/skills/` and `.omp/skills/` (both excluded locally), so Claude Code and omp only see them while working inside this repo.
 
 > The marketplace and enabledPlugins entries are already in `settings.json` — they will be applied when the file is copied.
 
@@ -1756,12 +1724,15 @@ spicetify backup apply
 
 | Setting | Value |
 |---------|-------|
-| Theme | `marketplace` |
-| Custom apps | `reddit`, `new-releases`, `marketplace`, `lyrics-plus` |
-| Inject CSS | enabled |
-| Replace colors | enabled |
-| Inject theme JS | enabled |
-| Experimental features | enabled |
+| Theme | none |
+| Custom apps | `marketplace` |
+| Inject CSS | disabled |
+| Replace colors | disabled |
+| Inject theme JS | disabled |
+| Experimental features | disabled |
+| Sentry / UI logging | disabled |
+
+Kept minimal on purpose: themes and custom apps slow Spotify down. Spotify's cache is capped at 1 GB with `storage.size=1024` in `~/Library/Application Support/Spotify/prefs` (edit with Spotify closed).
 
 Restore on new machine:
 
@@ -1785,7 +1756,7 @@ spicetify restore    # revert to stock Spotify
 spicetify upgrade    # update spicetify itself
 ```
 
-> After every Spotify update, run `spicetify backup apply` again — Spotify updates overwrite the patches.
+> After every Spotify update run `spicetify clear && spicetify backup apply`. A plain `backup apply` fails because the stored backup belongs to the previous Spotify version.
 
 ---
 
@@ -1990,7 +1961,7 @@ Extensions and `config.yml` are read when omp starts: reopen it after changing t
 [ ] Configure Maccy in Settings (see section 14)
 [ ] AppCleaner: Preferences → SmartDelete → enable
 [ ] brew install --cask postman redis-insight obsidian keystore-explorer github sublime-text pinta dbeaver-community
-[ ] brew install --cask iterm2 itermai lm-studio mattermost logitech-g-hub logi-options+
+[ ] brew install --cask iterm2 itermai mattermost logitech-g-hub logi-options+
 [ ] brew install --cask openvpn-connect realvnc-connect-viewer windows-app zoom microsoft-teams instantview firefox@developer-edition
 [ ] Import .ovpn profile into OpenVPN Connect after install
 [ ] Firefox Developer Edition: open it once, close it, then bash setup.sh (or cp firefox/user.js into the profile); install uBlock Origin + import the yokoffing Privacy Essentials list; set a Primary Password (see section 9b)
