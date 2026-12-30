@@ -1437,6 +1437,7 @@ Shows model, context usage, session cost, total tokens, session duration and lin
 `settings.json` also wires most hook events to tools installed independently of `setup.sh`:
 
 - `~/.config/iterm2/cc-status` — iTerm2 session status
+- Notification `permission_prompt` → `curl` to `http://localhost:4444/api/hooks/notification` — shows pending permission prompts in Agent Village Factory, an optional local app that displays running coding sessions. The whole notification is sent (it can include commands and paths), only to localhost; fails silently in 2 s when the app is not running
 
 If a tool is not installed, its hook is a no-op.
 
@@ -1506,11 +1507,11 @@ for skill in ~/Projects/Personal/claude-skills/*/; do
   [ -f "$skill/SKILL.md" ] && ln -sfn "${skill%/}" ~/.claude/skills/"$(basename "$skill")"
 done
 
-# 3. Shorten long descriptions
 # Optional: team skills used by the reviewer and implementer agents (review, sec-audit, tdd, tester-pattern).
 # setup.sh clones them when the variable is set and warns when they are missing
 TEAM_SKILLS_REPO=<git url> ./setup.sh
 
+# 3. Shorten long descriptions
 ~/Projects/Personal/dev-setup/claude/skill-patches/apply.sh
 ```
 
