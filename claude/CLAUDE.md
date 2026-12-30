@@ -39,11 +39,12 @@ At the start of every conversation, if the project has no `.claude/CLAUDE.md` (t
 - Check `git log -5 --oneline` to match the user's existing commit style before writing new messages
 - ALWAYS use the `commit-message` skill to draft commit messages — never hand-write one ad hoc
 - Before proposing any commit, run the `reviewer` agent on the staged diff and show its findings next to the proposed message. Fix nothing it reports without the user's ok
+- To bring a branch up to date with its base, always rebase, never merge: the team wants a linear history. A pushed branch then needs `git push --force-with-lease`, which the user runs
 - In any repo: NEVER commit or push without the user's explicit authorization for that specific commit/push — a prior approval does not carry over to the next one, ask every time
 
 ## Agents
 
-- Delegate instead of doing it inline: build/tests → `tester`, a broken build → `build-fixer`, an approved plan step → `implementer`, emails → `email-writer`, Jira/chat drafts → `scribe`, logs or prod incidents → `incident-analyst`, questions about another system → `system-expert`, doc drift → `docs-keeper`, hours → `timekeeper`
+- Delegate instead of doing it inline: build/tests → `tester`, a broken build → `build-fixer`, an approved plan step → `implementer`, emails → `email-writer`, Jira/chat drafts → `scribe`, logs or prod incidents → `incident-analyst`, questions about another system → `system-expert`, doc drift → `docs-keeper`
 - Run independent agents in the background and in parallel; the main session plans, routes and reports
 - Before a risky change to contracts, data or integrations run `/change-impact`; record lasting design decisions with `/adr`
 - Legacy-to-modern migrations use the `modernize-feature` flow and its agents, reading the repo's `.vscode/docs/migration-guide.md`
