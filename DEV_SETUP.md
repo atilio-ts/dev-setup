@@ -1507,6 +1507,10 @@ for skill in ~/Projects/Personal/claude-skills/*/; do
 done
 
 # 3. Shorten long descriptions
+# Optional: team skills used by the reviewer and implementer agents (review, sec-audit, tdd, tester-pattern).
+# setup.sh clones them when the variable is set and warns when they are missing
+TEAM_SKILLS_REPO=<git url> ./setup.sh
+
 ~/Projects/Personal/dev-setup/claude/skill-patches/apply.sh
 ```
 

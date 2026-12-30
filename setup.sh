@@ -326,7 +326,15 @@ fi
 "$CLAUDE_SKILLS_DIR/install.sh"
 ok "claude-skills skills and agents linked"
 TEAM_SKILLS_DIR="$HOME/Projects/Institucional/claude-skills"
-[ -d "$TEAM_SKILLS_DIR" ] && "$CLAUDE_SKILLS_DIR/install.sh" --src "$TEAM_SKILLS_DIR" --only review,sec-audit,tdd,tester-pattern
+if [ ! -d "$TEAM_SKILLS_DIR" ] && [ -n "${TEAM_SKILLS_REPO:-}" ]; then
+  mkdir -p "$(dirname "$TEAM_SKILLS_DIR")"
+  GIT_TERMINAL_PROMPT=0 git clone "$TEAM_SKILLS_REPO" "$TEAM_SKILLS_DIR" || warn "Team skills clone failed — check access"
+fi
+if [ -d "$TEAM_SKILLS_DIR" ]; then
+  "$CLAUDE_SKILLS_DIR/install.sh" --src "$TEAM_SKILLS_DIR" --only review,sec-audit,tdd,tester-pattern
+else
+  warn "Team skills missing: the reviewer and implementer agents need review, sec-audit and tdd. Re-run with TEAM_SKILLS_REPO=<git url>"
+fi
 
 
 bash "$REPO/claude/skill-patches/apply.sh"
