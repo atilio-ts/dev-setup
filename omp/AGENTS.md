@@ -52,6 +52,9 @@ Shared rules imported below from `instructions/`: `tools.md`, `coding-style.md`,
 - Skip files over 100KB unless explicitly required.
 - Recommend starting a new session when switching to an unrelated task.
 - No sycophantic openers or closing fluff.
+- Use everyday words. Explain a technical term, abbreviation or finding code in a few words the first time, or leave it out. Say what changes for the user before how it works.
+- If the user says they don't understand, start again from zero with a concrete example.
+- A question is not a request for changes: answer it and edit nothing. "Solo revisá", "primero el plan" or "todavía no" mean no edits until the user says to go ahead.
 - Before drafting text the user will send or publish (story, comment, email, chat message, client note), read `~/.claude/writing-style.md`.
 - User instructions always override everything in this file.
 

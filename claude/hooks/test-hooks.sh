@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-check for pre-bash.sh, prefer-search-tools-guard.sh and context7-reminder.sh. Run: bash ~/.claude/hooks/test-hooks.sh
+# Self-check for pre-bash.sh, prefer-search-tools-guard.sh, context7-reminder.sh and long-session-reminder.sh. Run: bash ~/.claude/hooks/test-hooks.sh
 
 dir="$(cd "$(dirname "$0")" && pwd)"
 fail=0
@@ -210,6 +210,24 @@ run $g pass 'find / -maxdepth 2 -name x'
 run $g pass 'git commit -m "replace grep with rg in scripts"'
 run $g pass $'cat > doc.md <<\'EOF\'\nuse grep or find / carefully\nEOF'
 run $g pass 'echo "no uses grep"'
+
+# long-session-reminder.sh: one note per 200k tokens of context
+ls_tmp="$(mktemp -d)"
+ls_check() {
+  local expect="$1" tokens="$2" out
+  printf '{"type":"assistant","message":{"usage":{"input_tokens":1,"cache_read_input_tokens":%s}}}\n' "$tokens" > "$ls_tmp/t.jsonl"
+  out=$(jq -n --arg t "$ls_tmp/t.jsonl" '{session_id:"selftest",transcript_path:$t}' | TMPDIR="$ls_tmp" bash "$dir/long-session-reminder.sh")
+  if { [ "$expect" = hint ] && [ -z "$out" ]; } || { [ "$expect" = none ] && [ -n "$out" ]; }; then
+    echo "FAIL (long-session-reminder.sh): expected $expect at $tokens"; fail=1
+  fi
+}
+ls_check none 150000
+ls_check hint 210000
+ls_check none 250000
+ls_check hint 410000
+ls_check none 50000
+ls_check hint 210000
+rm "$ls_tmp"/* && rmdir "$ls_tmp"
 
 # context7-reminder.sh
 c7() {

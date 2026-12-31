@@ -1383,10 +1383,11 @@ Shows model, context usage, session cost, total tokens, session duration and lin
 
 | Hook | Event | What it does |
 |---|---|---|
-| `pre-bash.sh` | PreToolUse — Bash | Blocks destructive commands (history rewrites, `rm -rf`, `sudo`, destructive SQL, `curl \| sh`) and shell readers (`cat`, `rg`, `cp`, ...) on `.env`, keys, `~/.ssh` and `~/.aws` |
+| `pre-bash.sh` | PreToolUse — Bash | Blocks destructive commands (history rewrites, `rm -rf`, `sudo`, destructive SQL, `curl \| sh`) and shell readers (`cat`, `rg`, `cp`, ...) on `.env`, keys, `~/.ssh`, `~/.aws` and credential files (`~/.claude.json`, `~/.netrc`, `gh`, Docker, Kubernetes) |
 | `prefer-search-tools-guard.sh` | PreToolUse — Bash | Blocks an unbounded `find /`; `grep` passes because rtk rewrites it to an output as compact as `rtk rg` |
 | `strip-quoted.sh` | helper | Removes quoted text and heredoc bodies, and splits chained commands, so the two guards above only check what actually runs |
 | `context7-reminder.sh` | UserPromptSubmit | Injects a Context7 reminder when the prompt names a library/framework/SDK and asks a how-to/config/migration/version/API question |
+| `long-session-reminder.sh` | UserPromptSubmit | Suggests `/handoff` once every 200k tokens of context, only when the new request changes topic |
 | `pre-websearch.sh` | PreToolUse — WebSearch | Asks for approval showing the query (main session only; subagents pass) |
 | `post-edit-encoding.sh` | PostToolUse — Edit/Write | Warns if a file stops being UTF-8 (protects accents) |
 | `session-start-tool-reminders.sh` | SessionStart | code-review-graph reminder when the repo has a graph |
@@ -1429,6 +1430,7 @@ If a tool is not installed, its hook is a no-op.
 - `claude-docs` — creates or audits a project's Claude Code docs (`.vscode/CLAUDE.md` index + `.vscode/docs/`)
 - `commit-message` — generates conventional commit messages reading git diff and project history
 - `custom-init` — bootstraps a new project with code-review-graph
+- `handoff` — verified state of the session and a prompt to continue the work in another one
 - `estimate` — technical analysis and effort estimation (Spanish/English)
 - `new-skill` — creates or updates a skill following the repo's conventions
 - `readme-generator` — generates README files from project context
