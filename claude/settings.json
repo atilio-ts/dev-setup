@@ -3,9 +3,7 @@
   "syncClaudeAiSkills": false,
   "env": {
     "MAX_MCP_OUTPUT_TOKENS": "8192",
-    "PONYTAIL_SUBAGENT_MATCHER": "general-purpose|^plan$|^fork$|^claude$|builder",
     "CTX_REPLACE_TRIGGER_BYTES": "16384",
-    "TOKEN_OPTIMIZER_ARCHIVE_EXEMPT_TOOLS": "Bash,mcp__plugin_context-mode_*",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "attribution": {
@@ -130,54 +128,48 @@
   "model": "opus",
   "enableAllProjectMcpServers": false,
   "skillOverrides": {
-    "context-mode:ctx-insight": "off",
     "readme-generator": "off",
-    "caveman:caveman-init": "off",
-    "caveman:cavecrew": "off",
-    "caveman:caveman-commit": "off",
-    "caveman:caveman-compress": "off",
-    "caveman:caveman-discover": "off",
-    "caveman:caveman-evidence-review": "off",
-    "caveman:caveman-explore": "off",
-    "caveman:caveman-help": "off",
-    "caveman:caveman-learn": "off",
-    "caveman:caveman-manage": "off",
-    "caveman:caveman-optimize": "off",
-    "caveman:caveman-review": "off",
-    "caveman:caveman-setup": "off",
-    "caveman:caveman-stats": "off",
-    "caveman:investigate-first": "off",
-    "caveman:lean-build": "off",
-    "caveman:migration": "off",
-    "caveman:safe-refactor": "off",
-    "caveman:surgical-patch": "off",
-    "caveman:verify-and-stop": "off",
-    "ponytail:ponytail-audit": "off",
-    "ponytail:ponytail-debt": "off",
-    "ponytail:ponytail-gain": "off",
-    "ponytail:ponytail-help": "off",
-    "token-optimizer:health": "off",
-    "token-optimizer:fleet-auditor": "off",
-    "token-optimizer:resume-checkpoint": "off",
-    "postman:ai-readiness": "off",
-    "postman:api-discovery": "off",
-    "postman:api-documentation": "off",
-    "postman:api-engineer": "off",
-    "postman:api-mocking": "off",
-    "postman:api-monitoring": "off",
-    "postman:api-simulation": "off",
-    "postman:api-testing": "off",
-    "postman:application-testing": "off",
-    "postman:ci-integration": "off",
-    "postman:cli-install": "off",
-    "postman:collection-schema-v3": "off",
-    "postman:datasets": "off",
-    "postman:flows": "off",
-    "postman:mcp-testing": "off",
-    "postman:performance-testing": "off",
-    "postman:postman-mcp-server": "off",
-    "postman:variables": "off",
-    "postman:webhook-testing": "off"
+    "sec-audit": "name-only",
+    "legacy-analyze": "name-only",
+    "migrate-feature": "name-only",
+    "migrate-primitive": "name-only",
+    "migration-review": "name-only",
+    "contract-repo-sync": "name-only",
+    "init-api-from-template": "name-only",
+    "postman-sync": "name-only",
+    "rewrite-commits": "name-only",
+    "estimate": "name-only",
+    "custom-init": "name-only",
+    "new-skill": "name-only",
+    "update-versions": "name-only",
+    "setup-backlog": "name-only",
+    "tdd": "name-only",
+    "tester-pattern": "name-only",
+    "review-checklists": "name-only",
+    "incident-report": "name-only",
+    "adr": "name-only",
+    "change-impact": "name-only",
+    "email": "name-only",
+    "skill-create": "name-only",
+    "dataviz": "name-only",
+    "claude-api": "name-only",
+    "code-review": "name-only",
+    "update-config": "name-only",
+    "claude-in-chrome": "name-only",
+    "schedule": "name-only",
+    "claude-approvals": "name-only",
+    "steward": "name-only",
+    "ship-local": "name-only",
+    "run": "name-only",
+    "loop": "name-only",
+    "security-review": "name-only",
+    "simplify": "name-only",
+    "plugin-authoring": "name-only",
+    "workflow-authoring": "name-only",
+    "keybindings-help": "name-only",
+    "eval-builder": "name-only",
+    "fewer-permission-prompts": "name-only",
+    "init": "name-only"
   },
   "deniedMcpServers": [
     {
@@ -287,16 +279,6 @@
             "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
-      },
-      {
-        "matcher": "mcp__code-review-graph__.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash $HOME/.claude/hooks/code-review-graph-mark.sh",
-            "timeout": 5
-          }
-        ]
       }
     ],
     "PreToolUse": [
@@ -306,16 +288,6 @@
           {
             "type": "command",
             "command": "bash $HOME/.claude/hooks/pre-bash.sh",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Glob|Grep|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash $HOME/.claude/hooks/code-review-graph-guard.sh",
             "timeout": 5
           }
         ]
@@ -370,14 +342,6 @@
       }
     ],
     "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "zsh -c '\"$HOME/.claude/hooks/context-mode-cache-heal.mjs\"'"
-          }
-        ]
-      },
       {
         "matcher": "",
         "hooks": [
@@ -449,23 +413,14 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash $HOME/.claude/statusline-command.sh # ctxQ from token-optimizer (statusline.js equivalent)"
+    "command": "bash $HOME/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "caveman@caveman": true,
-    "ponytail@ponytail": true,
-    "token-optimizer@alexgreensh-token-optimizer": true,
     "context-mode@context-mode": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "postman@claude-plugins-official": true
+    "postman@claude-plugins-official": false
   },
   "extraKnownMarketplaces": {
-    "alexgreensh-token-optimizer": {
-      "source": {
-        "source": "github",
-        "repo": "alexgreensh/token-optimizer"
-      }
-    },
     "caveman": {
       "source": {
         "source": "github",
@@ -476,12 +431,6 @@
       "source": {
         "source": "github",
         "repo": "mksglu/context-mode"
-      }
-    },
-    "ponytail": {
-      "source": {
-        "source": "github",
-        "repo": "DietrichGebert/ponytail"
       }
     }
   },

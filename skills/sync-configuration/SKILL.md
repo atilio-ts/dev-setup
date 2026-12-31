@@ -360,7 +360,7 @@ Use this commit message template:
 chore(sync): sync live machine config to repo
 ```
 
-With a body listing the sections that changed (e.g. `- claude: settings.json, hooks/context-mode-cache-heal.mjs`, `- shell: zshrc`).
+With a body listing the sections that changed (e.g. `- claude: settings.json, hooks/pre-bash.sh`, `- shell: zshrc`).
 
 Stage and commit:
 

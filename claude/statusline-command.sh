@@ -57,15 +57,6 @@ fi
 
 gap="  "
 
-# Context quality score from token-optimizer (per-session cache, falls back to the global one)
-session_id=$(echo "$input" | jq -r '.session_id // empty')
-q_dir="$HOME/.claude/token-optimizer"
-q_file="$q_dir/quality-cache-${session_id}.json"
-[ -f "$q_file" ] || q_file="$q_dir/quality-cache.json"
-q_score=$(jq -r '.score // empty' "$q_file" 2>/dev/null)
-q_str=""
-[ -n "$q_score" ] && q_str="${gap}◎ ctxQ: $(printf "%.0f" "$q_score")"
-
 if [ -n "$used" ]; then
   ctx_str="$(printf "%.0f" "$used")%"
 else
@@ -93,4 +84,4 @@ if [ -n "$cm_bin" ]; then
   esac
 fi
 
-printf "%s" "◆ ${model}${sep}● ctx: ${ctx_str}${q_str}${sep}⬡ tokens: ${tokens_str}${gap}\$ cost: ${cost_str}${gap}~ lines: ${lines_str}${sep}${session_str}"
+printf "%s" "◆ ${model}${sep}● ctx: ${ctx_str}${sep}⬡ tokens: ${tokens_str}${gap}\$ cost: ${cost_str}${gap}~ lines: ${lines_str}${sep}${session_str}"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-check for pre-bash.sh, prefer-search-tools-guard.sh, code-review-graph-guard.sh and context7-reminder.sh. Run: bash ~/.claude/hooks/test-hooks.sh
+# Self-check for pre-bash.sh, prefer-search-tools-guard.sh and context7-reminder.sh. Run: bash ~/.claude/hooks/test-hooks.sh
 
 dir="$(cd "$(dirname "$0")" && pwd)"
 fail=0
@@ -65,57 +65,6 @@ run $g pass 'find / -maxdepth 2 -name x'
 run $g pass 'git commit -m "replace grep with rg in scripts"'
 run $g pass $'cat > doc.md <<\'EOF\'\nuse grep or find / carefully\nEOF'
 run $g pass 'echo "no uses grep"'
-
-# code-review-graph-guard.sh: Bash search blocked until the graph was used (needs a repo with a graph)
-repo="$(cd "$(mktemp -d)" && pwd -P)"; git -C "$repo" init -q && mkdir "$repo/.code-review-graph"
-if true; then
-  sid="test-$$"; rm -f "/tmp/claude-crg-used-$sid"
-  crg() {
-    local expect="$1" cmd="$2" code
-    jq -n --arg c "$cmd" --arg cwd "$repo" --arg s "$sid" '{cwd:$cwd,tool_name:"Bash",session_id:$s,tool_input:{command:$c}}' | bash "$dir/code-review-graph-guard.sh" >/dev/null 2>&1
-    code=$?
-    if { [ "$expect" = block ] && [ "$code" -ne 2 ]; } || { [ "$expect" = pass ] && [ "$code" -ne 0 ]; }; then
-      echo "FAIL (code-review-graph-guard.sh): expected $expect -> $cmd"; fail=1
-    fi
-  }
-  crg block 'rg foo src'
-  crg block 'fd Controller'
-  crg block 'grep -rn foo src'
-  crg pass 'git log | grep fix'
-  crg block 'cd a && grep -r foo .'
-  crg pass 'git grep foo'
-  crg pass 'pgrep node'
-  crg pass 'git log --grep=fix'
-  crg pass 'rg -n foo -t md'
-  crg pass "rg -n foo -g '*.md'"
-  crg pass "grep -rn foo --include='*.yml' ."
-  crg pass "find . -name '*.json'"
-  crg pass 'rg foo -t md src/'
-  crg pass "rg foo -g '*.{md,yml}'"
-  crg pass 'rg foo -t shell'
-  crg block "rg -n foo -g '*.md' -g '*.java'"
-  crg block 'rg -n foo -t java'
-  crg block 'rg -t md foo && rg bar src'
-  crg block "rg foo -g '*.md' ; rg -t kotlin x"
-  crg block "grep -rn foo --include='*.yml' . && grep -rn bar src"
-  crg block 'rg foo -t md -t java'
-  crg block "find . -name '*.md' -o -name Foo.java"
-  crg block "find . -iname '*.JAVA'"
-  crg block "find . -name '*.vue'"
-  crg block 'rg "x -t md" src'
-  crg block "rg foo -g '!*.md'"
-  crg block 'rg foo --type-not md'
-  crg pass 'git log | rg fix'
-  crg pass 'rg foo ~/Projects/other-repo'
-  crg pass 'rg foo /tmp/x'
-  crg pass 'cd ~/.claude && rg foo'
-  crg block "rg foo $repo/backend"
-  crg pass 'git commit -m "use rg here"'
-  echo "{\"session_id\":\"$sid\"}" | bash "$dir/code-review-graph-mark.sh"
-  crg pass 'rg foo src'
-  rm -f "/tmp/claude-crg-used-$sid"
-fi
-rm -rf "$repo"
 
 # context7-reminder.sh
 c7() {

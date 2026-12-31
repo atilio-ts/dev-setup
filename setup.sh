@@ -290,14 +290,13 @@ ok "Dock configured (left, autohide, size 66)"
 # ─── Claude Code plugins ──────────────────────────────────────────────────────
 step "Claude Code plugins"
 if command -v claude &>/dev/null; then
-  for marketplace in JuliusBrussee/caveman DietrichGebert/ponytail mksglu/context-mode alexgreensh/token-optimizer; do
+  for marketplace in JuliusBrussee/caveman mksglu/context-mode; do
     claude plugin marketplace add "$marketplace" 2>/dev/null || true
   done
-  for plugin in caveman@caveman ponytail@ponytail context-mode@context-mode \
-    token-optimizer@alexgreensh-token-optimizer coderabbit@claude-plugins-official; do
+  for plugin in caveman@caveman context-mode@context-mode coderabbit@claude-plugins-official; do
     claude plugin install "$plugin" 2>/dev/null || true
   done
-  ok "Plugins installed: caveman, ponytail, context-mode, token-optimizer, coderabbit"
+  ok "Plugins installed: caveman, context-mode, coderabbit"
 else
   warn "Claude Code not found — install it first, then run plugins setup"
 fi

@@ -174,9 +174,7 @@ After first login, install the active plugins from the marketplace:
 
 1. **coderabbit** — `coderabbit@claude-plugins-official`
 2. **context-mode** — `context-mode@context-mode`
-3. **token-optimizer** — `token-optimizer@alexgreensh-token-optimizer`
-4. **caveman** — `caveman@caveman`
-5. **ponytail** — `ponytail@ponytail`
+3. **caveman** — `caveman@caveman`
 
 ### Set CONTEXT7_API_KEY before running setup.sh
 
@@ -188,14 +186,6 @@ export CONTEXT7_API_KEY="ctx7sk-your-key-here"
 
 Get a key at: context7.com/dashboard
 
-### Sign in to Teams once
-
-The teams MCP (read-only, work account) needs a one-time device-code login; an admin must have granted the Graph chat permissions:
-
-```bash
-npx -y @softeria/ms-365-mcp-server --login
-```
-
 ### Verify hooks are executable
 
 ```bash
@@ -203,7 +193,7 @@ chmod +x ~/.claude/hooks/*.sh
 ls -la ~/.claude/hooks/
 ```
 
-There should be 7 hooks: `pre-bash.sh`, `pre-websearch.sh`, `post-edit-encoding.sh`, `context-mode-cache-heal.mjs`, `code-review-graph-guard.sh`, `prefer-search-tools-guard.sh`, `session-start-tool-reminders.sh`.
+It should match `claude/hooks/` in this repo; each hook is described in the Hooks table of `DEV_SETUP.md`.
 
 `settings.json` also wires most events (Notification, PermissionRequest, PostToolUse, Stop, etc.) to a third-party local tool — `~/.pixel-agents/hooks/claude-hook.js` — plus an iTerm2 status script. These aren't installed by this repo's `setup.sh`; the hook script no-ops safely (`exit 0`) if the tool isn't present, so leaving it in `settings.json` is harmless on a machine that doesn't have `pixel-agents`/iTerm2 installed. Install those tools separately only if you want the integration.
 
@@ -285,8 +275,8 @@ Present a final summary: what's configured, what still needs manual attention.
 
 - **mise**: Default runtime version manager — Node, Java, and Python. The primary machine uses jenv + fnm instead (see `DEV_SETUP.md`).
 - **Agents**: No custom agents are installed. The `~/.claude/agents/` directory should be empty.
-- **Plugins**: 5 active plugins: `coderabbit`, `context-mode`, `token-optimizer`, `caveman`, `ponytail`. No ECC or fullstack-dev-skills.
-- **Hooks**: 7 hooks total — `pre-bash.sh` (safety guards), `pre-websearch.sh` (search guard), `post-edit-encoding.sh` (encoding check), `context-mode-cache-heal.mjs` (SessionStart, fixes plugin cache path bug), `code-review-graph-guard.sh` (nudges toward code-review-graph over Glob/Grep), `prefer-search-tools-guard.sh` (nudges toward rg/fd over grep/find), `session-start-tool-reminders.sh` (SessionStart, prints tool-priority reminders). `settings.json` additionally wires iTerm2 integrations — see "Verify hooks are executable" above.
+- **Plugins**: 3 active plugins: `coderabbit`, `context-mode`, `caveman`. No ECC or fullstack-dev-skills.
+- **Hooks**: main ones — `pre-bash.sh` (safety guards), `pre-websearch.sh` (search guard), `post-edit-encoding.sh` (encoding check), `prefer-search-tools-guard.sh` (nudges toward rg/fd over grep/find), `session-start-tool-reminders.sh` (SessionStart, prints tool-priority reminders). `settings.json` additionally wires iTerm2 integrations — see "Verify hooks are executable" above.
 - **Spicetify**: Requires Spotify to be installed first. Theme (Comfy) needs to be installed via Spicetify Marketplace after first launch.
 - **Pixel Agents**: `setup.sh` installs it with npm and restores `~/.pixel-agents/config.json` (and `layout.json` if tracked). Run `pixel-agents` (aliased to port 3100), open the printed URL and approve **Settings → Instant Detection (Hooks)** once: the app writes its own hooks into `~/.claude/settings.json`.
 - **claude-code-stats**: Config file at `~/Projects/Github/claude-code-stats/config.json` — update `display_name` and `plan_history` after install.

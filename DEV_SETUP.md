@@ -1366,12 +1366,11 @@ RTK is a CLI proxy that filters command output before it reaches Claude. A `PreT
 - `autoMode` — generic environment rules for auto mode (production = anything named `prod`, protected IaC scopes, no commit/push without authorization, local dev containers are local work); no organization-specific hosts or paths
 - `attribution: false` — no Co-Authored-By trailer or PR footer
 - `hooks.*` — see below
-- `enabledPlugins` + `extraKnownMarketplaces` — caveman, ponytail, context-mode, token-optimizer
-- `skillOverrides` — turns off plugin skills that are never used (they load into every session)
+- `enabledPlugins` + `extraKnownMarketplaces` — caveman, context-mode; postman stays installed but disabled (`claude plugin enable postman@claude-plugins-official` when needed)
+- `skillOverrides` — `name-only` lists a skill without its description, so it costs a few tokens and can still be called; it has no effect on plugin skills
 - `env.CLAUDE_CODE_SUBAGENT_MODEL: sonnet` — default for agents without a `model`; built-in Explore/Plan ignore it
 - `model`, `advisorModel`, `env`, `tui`, `autoCompactEnabled`, `feedbackDrafts: "off"` — session behavior
 - `cleanupPeriodDays: 1095` — keeps transcripts for 3 years (used by claude-code-stats)
-- `env.PONYTAIL_SUBAGENT_MATCHER` — ponytail rules only go to code-writing subagents, not to read-only ones like Explore
 
 Hook commands use `$HOME` (they run through `sh -c`) and permission rules use `~/`, so `settings.json` needs no path edits on another machine. The optional `env.SKILL_SOURCES` and `env.SETUP_BACKLOG` stay out of the repo copy; add them by hand where they apply.
 
@@ -1386,14 +1385,11 @@ Shows model, context usage, session cost, total tokens, session duration and lin
 | `pre-bash.sh` | PreToolUse — Bash | Blocks destructive commands (history rewrites, `rm -rf`, `sudo`, destructive SQL, `curl \| sh`) and shell readers (`cat`, `rg`, `cp`, ...) on `.env`, keys, `~/.ssh` and `~/.aws` |
 | `prefer-search-tools-guard.sh` | PreToolUse — Bash | Blocks an unbounded `find /`; `grep` passes because rtk rewrites it to an output as compact as `rtk rg` |
 | `strip-quoted.sh` | helper | Removes quoted text and heredoc bodies, and splits chained commands, so the two guards above only check what actually runs |
-| `code-review-graph-guard.sh` | PreToolUse — Glob/Grep/Bash | Blocks Glob/Grep when the repo has a code-review-graph database; blocks Bash `rg`/`grep`/`fd`/`find` until a graph tool has been used in the session, except when every absolute/`~` path in the command points outside the repo or the search is limited to prose/config files (`-t md`, `-g '*.yml'`) |
-| `code-review-graph-mark.sh` | PostToolUse — `mcp__code-review-graph__*` | Records that the graph was consulted, which unlocks Bash `rg`/`grep`/`fd`/`find` for the session |
 | `context7-reminder.sh` | UserPromptSubmit | Injects a Context7 reminder when the prompt names a library/framework/SDK and asks a how-to/config/migration/version/API question |
 | `pre-websearch.sh` | PreToolUse — WebSearch | Asks for approval showing the query (main session only; subagents pass) |
 | `post-edit-encoding.sh` | PostToolUse — Edit/Write | Warns if a file stops being UTF-8 (protects accents) |
-| `context-mode-cache-heal.mjs` | SessionStart | Re-links a broken context-mode plugin cache path |
 | `session-start-tool-reminders.sh` | SessionStart | code-review-graph reminder when the repo has a graph |
-| `test-hooks.sh` | manual | Self-check for the Bash guards, the graph guard and the Context7 reminder: `bash ~/.claude/hooks/test-hooks.sh` |
+| `test-hooks.sh` | manual | Self-check for the Bash guards and the Context7 reminder: `bash ~/.claude/hooks/test-hooks.sh` |
 
 #### Third-party tool hooks (not provisioned by this repo)
 
@@ -1425,9 +1421,7 @@ If a tool is not installed, its hook is a no-op.
 | Plugin | Key | Skills |
 |--------|-----|--------|
 | context-mode | `context-mode@context-mode` | Context optimization and token savings |
-| token-optimizer | `token-optimizer@alexgreensh-token-optimizer` | Token usage tracking and auditing |
 | caveman | `caveman@caveman` | Terse response-compression persona |
-| ponytail | `ponytail@ponytail` | Lazy/minimal-diff engineering persona |
 
 **Personal skills** — stored at https://github.com/atilio-ts/claude-skills, cloned to
 `~/Projects/Personal/claude-skills/` and symlinked into `~/.claude/skills/`:
@@ -1460,9 +1454,7 @@ No dev-setup skill is ever installed globally (not in `~/.claude/skills`, not in
 ```bash
 # 1. Marketplace plugins (run inside Claude Code or via CLI)
 claude plugin install context-mode@context-mode
-claude plugin install token-optimizer@alexgreensh-token-optimizer
 claude plugin install caveman@caveman
-claude plugin install ponytail@ponytail
 
 # 2. Personal skills (clone repo and create symlinks)
 git clone https://github.com/atilio-ts/claude-skills ~/Projects/Personal/claude-skills
@@ -1827,7 +1819,7 @@ Tracked at `omp/`:
 
 Memory: Claude Code remains the source of truth for notes (`~/.claude/projects/<project>/memory/`). `project-context.ts` injects only the index of the nearest project (no subagents) and tells omp to write new notes in the same Claude format, so both tools share them. `~/Projects/claude-memories` (private, local only) backs up both: `sync.sh` copies the Claude notes to `projects/` and `~/.omp/agent/memories/` to `omp/`.
 
-Not mirrored: Claude hooks without an omp event or tied to Claude internals (`context-mode-cache-heal`, `statusline`, `pixel-agents`/iTerm status), `MAX_MCP_OUTPUT_TOKENS` (omp spills long outputs to artifacts), output styles and the OS sandbox.
+Not mirrored: Claude hooks without an omp event or tied to Claude internals (`statusline`, `pixel-agents`/iTerm status), `MAX_MCP_OUTPUT_TOKENS` (omp spills long outputs to artifacts), output styles and the OS sandbox.
 
 Extensions and `config.yml` are read when omp starts: reopen it after changing them.
 
@@ -1870,7 +1862,7 @@ Extensions and `config.yml` are read when omp starts: reopen it after changing t
 [ ] Install Claude Code (brew cask or npm)
 [ ] Run setup.sh — links ~/.claude config (CLAUDE.md, RTK.md, statusline, rules, hooks, commands) to claude/ in this repo and copies settings.json
 [ ] Verify hooks: bash ~/.claude/hooks/test-hooks.sh
-[ ] Install Claude Code plugins: caveman + ponytail + context-mode + token-optimizer + coderabbit (setup.sh does it if claude is installed)
+[ ] Install Claude Code plugins: caveman + context-mode + coderabbit (setup.sh does it if claude is installed)
 [ ] Project repos: setup.sh creates ~/Projects/{Github,Personal} and clones every repo listed in its "Project repos" section (add new repos there)
 [ ] Clone personal skills: git clone https://github.com/atilio-ts/claude-skills ~/Projects/Personal/claude-skills + create symlinks (see section 15)
 [ ] Seed user profile memory files under ~/.claude/projects/.../memory/
