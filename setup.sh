@@ -216,7 +216,7 @@ fi
 # ─── Claude Code ─────────────────────────────────────────────────────────────
 step "Claude Code"
 mkdir -p "$HOME/.claude"
-for item in CLAUDE.md RTK.md statusline-command.sh rules hooks commands; do
+for item in CLAUDE.md RTK.md writing-style.md statusline-command.sh rules hooks commands; do
   target="$HOME/.claude/$item"
   if [ -e "$target" ] && [ ! -L "$target" ]; then
     mv "$target" "$target.pre-dev-setup"
@@ -290,13 +290,13 @@ ok "Dock configured (left, autohide, size 66)"
 # ─── Claude Code plugins ──────────────────────────────────────────────────────
 step "Claude Code plugins"
 if command -v claude &>/dev/null; then
-  for marketplace in JuliusBrussee/caveman mksglu/context-mode; do
+  for marketplace in mksglu/context-mode; do
     claude plugin marketplace add "$marketplace" 2>/dev/null || true
   done
-  for plugin in caveman@caveman context-mode@context-mode coderabbit@claude-plugins-official; do
+  for plugin in context-mode@context-mode coderabbit@claude-plugins-official; do
     claude plugin install "$plugin" 2>/dev/null || true
   done
-  ok "Plugins installed: caveman, context-mode, coderabbit"
+  ok "Plugins installed: context-mode, coderabbit"
 else
   warn "Claude Code not found — install it first, then run plugins setup"
 fi

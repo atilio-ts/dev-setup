@@ -52,6 +52,7 @@ Shared rules imported below from `instructions/`: `tools.md`, `coding-style.md`,
 - Skip files over 100KB unless explicitly required.
 - Recommend starting a new session when switching to an unrelated task.
 - No sycophantic openers or closing fluff.
+- Before drafting text the user will send or publish (story, comment, email, chat message, client note), read `~/.claude/writing-style.md`.
 - User instructions always override everything in this file.
 
 ## Delegation

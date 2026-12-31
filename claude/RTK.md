@@ -1,19 +1,7 @@
-# RTK - Rust Token Killer
+# RTK
 
-**Usage**: Token-optimized CLI proxy (60-90% savings on dev operations)
+CLI proxy that shortens command output. Write the prefix yourself on read-only commands: `rtk git status|diff|log|show`, `rtk ls`, `rtk find`, `rtk grep`, `rtk jq`, `rtk wc`, and `rtk read <file>` instead of `cat`. In a chain, prefix each one.
 
-## Meta Commands (always use rtk directly)
+A hook adds the prefix when it is missing, but in auto mode that rewrite happens after the safety review, so the call is rejected and has to be repeated.
 
-```bash
-rtk gain              # Show token savings analytics
-rtk gain --history    # Show command usage history with savings
-rtk discover          # Analyze Claude Code history for missed opportunities
-rtk proxy <cmd>       # Execute raw command without filtering (for debugging)
-```
-
-## Hook-Based Usage
-
-All other commands are automatically rewritten by the Claude Code hook.
-Example: `git status` → `rtk git status` (transparent, 0 tokens overhead)
-
-Refer to CLAUDE.md for full command reference.
+`rtk proxy <cmd>` runs a command unfiltered, for when the exact output matters. `rtk gain` shows the savings.

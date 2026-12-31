@@ -1335,6 +1335,7 @@ Everything in `claude/` is the source of truth. `setup.sh` links each item into 
 |---|---|
 | `CLAUDE.md` | Global rules (behavior, scope, commits, editing safety, code style) |
 | `RTK.md` | RTK usage, imported from `CLAUDE.md` |
+| `writing-style.md` | Style for texts to send or publish; read on demand, outside `rules/` so it is not loaded every session |
 | `settings.json` (copy, not a link) | Model, permissions, hooks, plugins, statusline, autoMode |
 | `statusline-command.sh` | Custom status line |
 | `rules/` | Rules loaded every session |
@@ -1366,7 +1367,7 @@ RTK is a CLI proxy that filters command output before it reaches Claude. A `PreT
 - `autoMode` — generic environment rules for auto mode (production = anything named `prod`, protected IaC scopes, no commit/push without authorization, local dev containers are local work); no organization-specific hosts or paths
 - `attribution: false` — no Co-Authored-By trailer or PR footer
 - `hooks.*` — see below
-- `enabledPlugins` + `extraKnownMarketplaces` — caveman, context-mode; postman stays installed but disabled (`claude plugin enable postman@claude-plugins-official` when needed)
+- `enabledPlugins` + `extraKnownMarketplaces` — context-mode; postman stays installed but disabled (`claude plugin enable postman@claude-plugins-official` when needed)
 - `skillOverrides` — `name-only` lists a skill without its description, so it costs a few tokens and can still be called; it has no effect on plugin skills
 - `env.CLAUDE_CODE_SUBAGENT_MODEL: sonnet` — default for agents without a `model`; built-in Explore/Plan ignore it
 - `model`, `advisorModel`, `env`, `tui`, `autoCompactEnabled`, `feedbackDrafts: "off"` — session behavior
@@ -1421,7 +1422,6 @@ If a tool is not installed, its hook is a no-op.
 | Plugin | Key | Skills |
 |--------|-----|--------|
 | context-mode | `context-mode@context-mode` | Context optimization and token savings |
-| caveman | `caveman@caveman` | Terse response-compression persona |
 
 **Personal skills** — stored at https://github.com/atilio-ts/claude-skills, cloned to
 `~/Projects/Personal/claude-skills/` and symlinked into `~/.claude/skills/`:
@@ -1454,7 +1454,6 @@ No dev-setup skill is ever installed globally (not in `~/.claude/skills`, not in
 ```bash
 # 1. Marketplace plugins (run inside Claude Code or via CLI)
 claude plugin install context-mode@context-mode
-claude plugin install caveman@caveman
 
 # 2. Personal skills (clone repo and create symlinks)
 git clone https://github.com/atilio-ts/claude-skills ~/Projects/Personal/claude-skills
@@ -1767,7 +1766,7 @@ Leave **Usage Bars** off: turning it on wraps the custom `statusLine`. On first 
 
 ## 18. opencode
 
-An alternative terminal-based AI coding CLI, used alongside Claude Code. Config lives at `~/.config/opencode/` and mirrors the same caveman-plugin setup used in Claude Code (`caveman` skills/commands/agents — see section 15).
+An alternative terminal-based AI coding CLI, used alongside Claude Code. Config lives at `~/.config/opencode/` and has its own caveman plugin (`caveman` skills/commands/agents — see section 15).
 
 **Install:**
 
@@ -1860,9 +1859,9 @@ Extensions and `config.yml` are read when omp starts: reopen it after changing t
 [ ] Run: navi repo add denisidoro/cheats
 [ ] Install Spotify + run: spicetify backup apply + install Marketplace
 [ ] Install Claude Code (brew cask or npm)
-[ ] Run setup.sh — links ~/.claude config (CLAUDE.md, RTK.md, statusline, rules, hooks, commands) to claude/ in this repo and copies settings.json
+[ ] Run setup.sh — links ~/.claude config (CLAUDE.md, RTK.md, writing-style.md, statusline, rules, hooks, commands) to claude/ in this repo and copies settings.json
 [ ] Verify hooks: bash ~/.claude/hooks/test-hooks.sh
-[ ] Install Claude Code plugins: caveman + context-mode + coderabbit (setup.sh does it if claude is installed)
+[ ] Install Claude Code plugins: context-mode + coderabbit (setup.sh does it if claude is installed)
 [ ] Project repos: setup.sh creates ~/Projects/{Github,Personal} and clones every repo listed in its "Project repos" section (add new repos there)
 [ ] Clone personal skills: git clone https://github.com/atilio-ts/claude-skills ~/Projects/Personal/claude-skills + create symlinks (see section 15)
 [ ] Seed user profile memory files under ~/.claude/projects/.../memory/

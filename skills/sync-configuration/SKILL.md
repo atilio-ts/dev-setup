@@ -60,7 +60,7 @@ Run these diffs and collect a findings list. Report `[ok]` or `[DIFF]` for each 
 
 ```bash
 REPO="$HOME/Projects/Personal/dev-setup"
-for item in CLAUDE.md RTK.md statusline-command.sh rules hooks commands code-review-graph/languages.toml; do
+for item in CLAUDE.md RTK.md writing-style.md statusline-command.sh rules hooks commands code-review-graph/languages.toml; do
   live="$HOME/.claude/$item"
   if [ -L "$live" ] && [ "$(readlink "$live")" = "$REPO/claude/$item" ]; then
     echo "[ok] $item"

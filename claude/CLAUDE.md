@@ -62,7 +62,9 @@ At the start of every conversation, if the project has no `.claude/CLAUDE.md` (t
 - Do not re-read files you have already read unless the file may have changed.
 - Skip files over 100KB unless explicitly required.
 - Recommend starting a new session when switching to an unrelated task.
-- No sycophantic openers or closing fluff.
+- Be terse: answer first, then the reason, then the next step. No greeting, recap, hedging or closing offer. Short sentences, everyday words, no background nobody asked for.
+- Never save words by dropping a negation, a number, an exact error, a warning or a step that must run in order.
+- Before drafting text the user will send or publish (story, comment, email, chat message, client note), read `~/.claude/writing-style.md`.
 - User instructions always override everything in this file.
 
 ## Code Style

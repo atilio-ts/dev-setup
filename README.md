@@ -31,10 +31,11 @@ See [DEV_SETUP.md](DEV_SETUP.md) for the full setup guide.
 ├── claude/                   # symlinked into ~/.claude/ by setup.sh
 │   ├── CLAUDE.md             # ~/.claude/CLAUDE.md
 │   ├── RTK.md                # ~/.claude/RTK.md (Rust Token Killer docs)
+│   ├── writing-style.md      # ~/.claude/writing-style.md (read only when drafting text)
 │   ├── settings.json         # copied to ~/.claude/settings.json (not linked)
 │   ├── statusline-command.sh # ~/.claude/statusline-command.sh
 │   ├── commands/             # ~/.claude/commands/ (/plan, /skill-create)
-│   ├── rules/                # ~/.claude/rules/ (tools, coding-style, context7)
+│   ├── rules/                # ~/.claude/rules/ (tools, coding-style)
 │   ├── hooks/                # ~/.claude/hooks/ (guards, helpers, test-hooks.sh)
 │   ├── code-review-graph/languages.toml # registers markdown for code-review-graph
 │   └── skill-patches/        # description overrides applied by apply.sh

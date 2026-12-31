@@ -174,7 +174,6 @@ After first login, install the active plugins from the marketplace:
 
 1. **coderabbit** — `coderabbit@claude-plugins-official`
 2. **context-mode** — `context-mode@context-mode`
-3. **caveman** — `caveman@caveman`
 
 ### Set CONTEXT7_API_KEY before running setup.sh
 
@@ -275,12 +274,12 @@ Present a final summary: what's configured, what still needs manual attention.
 
 - **mise**: Default runtime version manager — Node, Java, and Python. The primary machine uses jenv + fnm instead (see `DEV_SETUP.md`).
 - **Agents**: No custom agents are installed. The `~/.claude/agents/` directory should be empty.
-- **Plugins**: 3 active plugins: `coderabbit`, `context-mode`, `caveman`. No ECC or fullstack-dev-skills.
+- **Plugins**: 2 active plugins: `coderabbit`, `context-mode`. No ECC or fullstack-dev-skills.
 - **Hooks**: main ones — `pre-bash.sh` (safety guards), `pre-websearch.sh` (search guard), `post-edit-encoding.sh` (encoding check), `prefer-search-tools-guard.sh` (nudges toward rg/fd over grep/find), `session-start-tool-reminders.sh` (SessionStart, prints tool-priority reminders). `settings.json` additionally wires iTerm2 integrations — see "Verify hooks are executable" above.
 - **Spicetify**: Requires Spotify to be installed first. Theme (Comfy) needs to be installed via Spicetify Marketplace after first launch.
 - **Pixel Agents**: `setup.sh` installs it with npm and restores `~/.pixel-agents/config.json` (and `layout.json` if tracked). Run `pixel-agents` (aliased to port 3100), open the printed URL and approve **Settings → Instant Detection (Hooks)** once: the app writes its own hooks into `~/.claude/settings.json`.
 - **claude-code-stats**: Config file at `~/Projects/Github/claude-code-stats/config.json` — update `display_name` and `plan_history` after install.
 - **CONTEXT7_API_KEY**: Needed only to register the context7 MCP. Without it, `setup.sh` skips context7 and prints a warning.
 - **atuin login**: Requires an atuin account. History sync is optional — atuin works offline without login.
-- **opencode**: Alternative AI coding CLI to Claude Code, config mirrors the same caveman plugin setup. `setup.sh` copies `opencode/` to `~/.config/opencode/` and runs `bun install` if `bun` is present — install `bun` first if the step warned it was skipped.
+- **opencode**: Alternative AI coding CLI to Claude Code, with its own caveman plugin. `setup.sh` copies `opencode/` to `~/.config/opencode/` and runs `bun install` if `bun` is present — install `bun` first if the step warned it was skipped.
 - **tmux**: Config copied to `~/.tmux.conf` by `setup.sh` (prefix `Ctrl+a`, mouse on, vi copy-mode). Not required for anything else in this setup — just restores the same keybindings.
