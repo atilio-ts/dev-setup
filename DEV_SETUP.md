@@ -1,6 +1,6 @@
 # Developer Setup — Atilio Villalba
 
-> Last updated: 2026-12-17
+> Last updated: 2026-12-31
 > Goal: replicate this exact environment on a new macOS (Apple Silicon) machine from scratch.
 
 ---
@@ -69,14 +69,12 @@ brew bundle dump --file=~/Brewfile --force
 ```bash
 brew install \
   act \
-  apktool \
   asimov \
   atuin \
   awscli \
   bash \
   bat \
   btop \
-  cowsay \
   direnv \
   dive \
   eza \
@@ -96,17 +94,12 @@ brew install \
   gradle \
   gradle-completion \
   groovy \
-  gum \
-  hyperfine \
-  jadx \
   jenv \
   jq \
-  kubernetes-cli \
   lazydocker \
   lazygit \
   libpq \
   maven \
-  minikube \
   mole \
   nano \
   navi \
@@ -124,17 +117,12 @@ brew install \
   repomix \
   ripgrep \
   rtk \
-  scrcpy \
   spicetify-cli \
   telnet \
   tmux \
-  tokei \
   trash \
   vcprompt \
   viddy \
-  xh \
-  yazi \
-  zellij \
   zoxide \
   zsh-autosuggestions \
   can1357/tap/omp
@@ -152,7 +140,6 @@ git lfs install
 ```bash
 brew install --cask \
   appcleaner \
-  aws-vault-binary \
   claude-code \
   lucassabreu/tap/clockify-cli \
   codexbar \
@@ -382,7 +369,6 @@ Or copy the existing `~/.p10k.zsh` file directly from the old machine — it is 
 | `gh` | GitHub CLI (v2.102.0) |
 | `git-delta` | Side-by-side diff pager |
 | `git-open` | Open repo in browser |
-| `gum` | Interactive shell scripts |
 | `jq` | JSON processor |
 | `lazygit` | Terminal git UI (v0.66.0) — alias `lg` |
 | `mole` | macOS deep clean and optimization CLI (mole.fit) |
@@ -391,15 +377,10 @@ Or copy the existing `~/.p10k.zsh` file directly from the old machine — it is 
 | `ripgrep` | Fast grep (`rg`) |
 | `trash` | Safe `rm` (moves to trash) |
 | `viddy` | Modern `watch` |
-| `xh` | Friendly HTTP client |
-| `yazi` | Terminal file manager |
-| `zellij` | Terminal multiplexer |
 | `zoxide` | Smart `cd` with frecency |
 | `act` | Run GitHub Actions workflows locally |
 | `dive` | Inspect Docker image layers |
 | `lazydocker` | Docker TUI — alias `lzd` |
-| `hyperfine` | Benchmark shell commands |
-| `tokei` | Count lines of code by language |
 | `navi` | Interactive cheatsheet (`Ctrl+G` in shell) — run `navi repo add denisidoro/cheats` to populate with community cheatsheets |
 | `git-filter-repo` | Rewrite git history (email, paths, etc.) — modern `filter-branch` replacement |
 | `git-lfs` | Git Large File Storage — must run `git lfs install` after setup |
@@ -523,14 +504,14 @@ The config also contains **Conventional Commits git aliases** (`feat`, `fix`, `r
 
 ## 6. Node.js — mise + pnpm + bun
 
-mise is the standard choice for Node/Java version management on every machine except the primary one, which uses jenv (Java, JDKs under `~/Library/Java/JavaVirtualMachines`, global Corretto 25) and fnm (Node) instead. On that machine `~/.zshrc` activates jenv rather than mise.
+mise is the standard choice for Node/Java version management on every machine except the primary one, which uses jenv (Java, JDKs under `~/Library/Java/JavaVirtualMachines`, global Corretto 25) and fnm (Node) instead. On that machine `~/.zshrc` activates jenv rather than mise, and runs `fnm env` right after `brew shellenv` so the Homebrew Node does not shadow it.
 
 ### Current versions
 
 | Tool | Version |
 |------|---------|
-| Node.js | `v24.13.1` (default) |
-| npm | `11.13.0` |
+| Node.js | `v24.13.1` (mise default), `v26.15.1` (fnm, primary machine) |
+| npm | `12.2.3` |
 | pnpm | `11.2.2` |
 | bun | `1.3.14` |
 
@@ -821,7 +802,7 @@ brew install --cask intellij-idea rider webstorm
 
 ### .NET SDKs
 
-Keep only the SDKs the projects target, newest patch of each (snapshot of 2026-12, bump on each update): `2.1.818` (one `netcoreapp2.1` legacy API), `7.0.410` (net7 projects), `8.0.416` (net8) and the latest (`10.0.100`). Runtimes: newest patch of 2.1, 7, 8, 9 and 10. Older patches live in `/usr/local/share/dotnet/{sdk,shared/*}` and need `sudo` to delete.
+Keep only the SDKs the projects target, newest patch of each (snapshot of 2026-12, bump on each update): `2.1.818` (one `netcoreapp2.1` legacy API), `7.0.410` (net7 projects), `8.0.428` (net8) and the latest LTS (`10.0.405`). Runtimes: newest patch of 2.1, 7, 8, 9 and 10. Older patches live in `/usr/local/share/dotnet/{sdk,shared/*}` and need `sudo` to delete.
 
 ---
 
@@ -1205,10 +1186,6 @@ GUI for managing Java keystores, truststores, and certificates (JKS, PKCS12). No
 
 Git GUI for visual diffs, branch management, and PR workflows. Sign in with GitHub account after install to restore repository access.
 
-#### aws-vault — `brew install --cask aws-vault-binary`
-
-Stores AWS credentials in the macOS Keychain instead of plaintext `~/.aws/credentials`, and vends temporary session credentials to the shell on demand. `~/.aws/config` only holds profile names/regions (no secrets) but isn't tracked in this repo — profile names are environment-specific. Re-create profiles with `aws-vault add <profile>` after install.
-
 #### CodexBar — `brew install --cask codexbar`
 
 Menu bar usage tracker for AI coding CLI token spend. No config to restore — connects to local tool state automatically.
@@ -1337,19 +1314,6 @@ A second user-level LaunchAgent runs `brew upgrade` daily at 13:00 (log in `/tmp
 cp launchagents/com.atilio.brew-upgrade.plist ~/Library/LaunchAgents/com.atilio.brew-upgrade.plist
 launchctl load ~/Library/LaunchAgents/com.atilio.brew-upgrade.plist
 ```
-
----
-
-### Minikube
-
-Local Kubernetes for development. Installed via brew, configured with a single `minikube` cluster context.
-
-```bash
-brew install minikube kubernetes-cli
-minikube start
-```
-
-The kubectl context is named `minikube` and is set as the current context automatically on first start.
 
 ---
 
@@ -1912,7 +1876,7 @@ Extensions and `config.yml` are read when omp starts: reopen it after changing t
 
 ### RTK
 
-`extensions/rtk.ts` rewrites shell commands through `rtk`. Hermes gets the same hook from `rtk init -g --agent hermes`, which `setup.sh` runs when both are installed. Guards that match on command text must accept the `rtk ` prefix (`rtk grep`, `rtk find`, `rtk read`).
+`extensions/rtk.ts` rewrites shell commands through `rtk`. Guards that match on command text must accept the `rtk ` prefix (`rtk grep`, `rtk find`, `rtk read`).
 
 ### Restore
 
@@ -1975,5 +1939,4 @@ Extensions and `config.yml` are read when omp starts: reopen it after changing t
 [ ] Apply Terminal.app theme: bash terminal/apply-terminal-theme.sh
 [ ] Install opencode: brew install opencode (already in the Brewfile) → cp -r opencode/* ~/.config/opencode/ (setup.sh also symlinks the personal skills) → bun install → export CONTEXT7_API_KEY
 [ ] Install omp: brew install can1357/tap/omp → bash setup.sh (links the config, installs the plugins) → omp login (anthropic, opencode-go, deepseek) → /token-optimizer enable → export CONTEXT7_API_KEY
-[ ] Set up aws-vault profiles: aws-vault add <profile>
 ```

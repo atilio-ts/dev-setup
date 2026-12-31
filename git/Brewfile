@@ -5,8 +5,6 @@ tap "lucassabreu/tap"
 tap "okooo5km/tap"
 # Run your GitHub Actions locally
 brew "act"
-# Tool for reverse engineering 3rd party, closed, binary Android apps
-brew "apktool"
 # Automatically exclude development dependencies from Time Machine backups
 brew "asimov"
 # Improved shell history for zsh, bash, fish and nushell
@@ -19,8 +17,6 @@ brew "bat"
 brew "btop"
 # Vector graphics library with cross-device output support
 brew "cairo"
-# Apjanke's fork of the classic cowsay project
-brew "cowsay"
 # Load/unload environment variables based on $PWD
 brew "direnv"
 # Tool for exploring each layer in a docker image
@@ -65,12 +61,6 @@ brew "gpgmepp"
 brew "gradle"
 # Java-based scripting language
 brew "groovy"
-# Tool for glamorous shell scripts
-brew "gum"
-# Command-line benchmarking tool
-brew "hyperfine"
-# Dex to Java decompiler
-brew "jadx"
 # Java environment manager
 brew "jenv"
 # Java language server (Eclipse JDT)
@@ -79,8 +69,6 @@ brew "jdtls"
 brew "jq"
 # Network authentication protocol
 brew "krb5"
-# Kubernetes command-line interface
-brew "kubernetes-cli"
 # Lazier way to manage everything docker
 brew "lazydocker"
 # Simple terminal UI for git commands
@@ -97,8 +85,6 @@ brew "luajit"
 brew "luv"
 # Java-based project management
 brew "maven"
-# Run a Kubernetes cluster locally
-brew "minikube"
 # Polyglot runtime version manager (Node, Java, Python)
 brew "mise"
 # Deep clean and optimize your Mac
@@ -137,14 +123,10 @@ brew "repomix"
 brew "ripgrep"
 # CLI proxy to minimize LLM token consumption
 brew "rtk"
-# Display and control your Android device
-brew "scrcpy"
 # Command-line tool to customize Spotify client
 brew "spicetify-cli"
 # User interface to the TELNET protocol
 brew "telnet"
-# Program that allows you to count code, quickly
-brew "tokei"
 # CLI tool that moves files or folder to the trash
 brew "trash"
 # TypeScript language server
@@ -153,12 +135,6 @@ brew "typescript-language-server"
 brew "vcprompt"
 # Modern watch command
 brew "viddy"
-# Friendly and fast tool for sending HTTP requests
-brew "xh"
-# Blazing fast terminal file manager written in Rust, based on async I/O
-brew "yazi"
-# Pluggable terminal workspace, with terminal multiplexer as the base feature
-brew "zellij"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Fish-like fast/unobtrusive autosuggestions for zsh
@@ -174,8 +150,6 @@ brew "tmux"
 cask "appcleaner"
 # Android SDK command-line tools
 cask "android-commandlinetools"
-# Securely stores and accesses AWS credentials in a development environment
-cask "aws-vault-binary"
 # Terminal-based AI coding assistant
 cask "claude-code"
 # Helps to interact with Clockfy's API
@@ -205,7 +179,6 @@ cask "itermai"
 cask "itsycal"
 # GUI replacement for the Java command-line utilities keytool and jarsigner
 cask "keystore-explorer"
-# Discover, download, and run local LLMs
 # Software for Logitech devices
 cask "logi-options+"
 # Support for Logitech G gear
@@ -240,8 +213,6 @@ cask "spotify"
 cask "stats"
 # Text editor for code, markup and prose
 cask "sublime-text"
-# Temurin OpenJDK distribution
-cask "temurin"
 # Open-source code editor
 cask "visual-studio-code"
 # Multimedia player
@@ -351,3 +322,4 @@ vscode "yoavbls.pretty-ts-errors"
 vscode "yzane.markdown-pdf"
 vscode "yzhang.markdown-all-in-one"
 npm "agent-file-stash"
+npm "pixel-agents"

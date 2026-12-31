@@ -294,4 +294,3 @@ Present a final summary: what's configured, what still needs manual attention.
 - **atuin login**: Requires an atuin account. History sync is optional — atuin works offline without login.
 - **opencode**: Alternative AI coding CLI to Claude Code, config mirrors the same caveman plugin setup. `setup.sh` copies `opencode/` to `~/.config/opencode/` and runs `bun install` if `bun` is present — install `bun` first if the step warned it was skipped.
 - **tmux**: Config copied to `~/.tmux.conf` by `setup.sh` (prefix `Ctrl+a`, mouse on, vi copy-mode). Not required for anything else in this setup — just restores the same keybindings.
-- **aws-vault**: No credentials are restored automatically (by design — see `sync-configuration`'s security notes). Run `aws-vault add <profile>` per profile you need after install.
