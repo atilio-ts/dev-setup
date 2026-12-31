@@ -1200,8 +1200,8 @@ Push-to-talk speech-to-text. No config to restore — set the trigger hotkey onc
 
 | App | Version | Install | Notes |
 |-----|---------|---------|-------|
-| Zoom | 7.2.1 | `brew install --cask zoom` | Work video calls |
-| Microsoft Teams | 26225.1708 | `brew install --cask microsoft-teams` | Work meetings — needs `sudo` (pkg installer), can't run headless |
+| Zoom | 7.3.0 | `brew install --cask zoom` | Work video calls |
+| Microsoft Teams | 26334.2006 | `brew install --cask microsoft-teams` | Work meetings — needs `sudo` (pkg installer), can't run headless |
 | Mattermost | 6.3.0 | `brew install --cask mattermost` | Team chat — metrics and error reporting off (`enableMetrics`, `enableSentry` in `config.json`) |
 
 ---
@@ -1450,7 +1450,7 @@ If a tool is not installed, its hook is a no-op.
 
 - `sync-configuration` — syncs live machine config back to this repo (run periodically to keep backup current)
 - `install-dev-setup` — interactive step-by-step guide to install this full dev environment on a new machine
-- `optimize-setup` — scans every app (editors, IDEs, DBeaver, Docker, Firefox, Spotify, chat apps, SDKs, caches) against what the projects use, cleans it up after approval and backs the result up here
+- `optimize-setup` — scans every app (editors, IDEs, DBeaver, Docker, Firefox, Spotify, chat apps, SDKs, caches) against what the projects use with `scripts/scan.sh` (versions, breakage, leftovers, usage), updates and cleans up after approval and backs the result up here
 - `llm-council` — 5-advisor council with peer review and chairman verdict (from tenfoldmarc/llm-council-skill)
 - `update-repos` — pulls every repo under the given folders, checks that what is installed from them is current, and lists what is left to commit or push. The work runs in `scripts/` (`run.sh`, `pull-all.sh`, `installed.py`, `pending.sh`, `lib.sh`), so its cost doesn't grow with the number of repos. Example: `skills/update-repos/scripts/run.sh ~/Projects/Github`
 

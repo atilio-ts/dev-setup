@@ -1,14 +1,15 @@
 ---
 name: optimize-setup
-version: 1.0.0
+version: 1.1.0
 description: |
-  General scan and cleanup of the machine, app by app: editors, IDEs,
+  General scan, update and cleanup of the machine, app by app: editors, IDEs,
   databases, Docker, browsers, chat and media apps, SDKs and caches.
   Compares what is installed and configured against what the projects
   in ~/Projects actually use, lists what to remove, install or reconfigure,
   waits for approval, applies it reversibly and backs the result up into
   this repo. Use when the machine feels slow, swap is high, the disk is
-  filling up, or after a few months without a cleanup.
+  filling up, after a few months without a cleanup, or to check that every
+  installed program works, is on its latest version and is still used.
 allowed-tools:
   - Bash
   - Read
@@ -33,29 +34,26 @@ The target values (memory caps, plugins, extensions, prefs) live in `DEV_SETUP.m
 - **Check before trusting a default.** Confirm a setting's current value in the app's config before recommending a change (for example, Rider's solution-wide analysis is already off by default).
 - Report in the user's language, in plain sentences; one approval question at the end.
 
-## Step 1 — Machine overview
+## Step 1 — Run the scan
 
 ```bash
-sysctl -n hw.memsize | awk '{print $1/1073741824" GB RAM"}'; sysctl vm.swapusage; uptime
-df -h / | tail -1
-ls /Applications
-osascript -e 'tell application "System Events" to get the name of every login item'
-ls ~/Library/LaunchAgents /Library/LaunchAgents
-# RAM per app
-ps -axm -o rss=,comm= | awk '{s=$1/1024; $1=""; n=$0; sub(/^ /,"",n); if (match(n,/[^\/]+\.app/)) n=substr(n,RSTART,RLENGTH); else sub(/.*\//,"",n); a[n]+=s} END{for(k in a) if(a[k]>120) printf "%6.0f MB %s\n", a[k], k}' | sort -rn | head -25
-# CPU
-top -l 2 -s 5 -o cpu -n 12 -stats command,cpu,mem | awk '/^COMMAND/{n++} n==2'
+brew update
+skills/optimize-setup/scripts/scan.sh > <scratchpad>/scan.txt
 ```
 
-Flag Intel-only apps (they run under Rosetta):
+`brew update` only refreshes the package list, so the scan compares against the latest versions. The scan itself is read-only and takes about two minutes: run it in the background and read the result by section. Pass section names to run only some: `machine apps brew runtimes projects usage leftovers editors`. Lines starting with `!!` are breakage.
 
-```bash
-for p in /Applications/*.app; do exe="$p/Contents/MacOS/$(defaults read "$p/Contents/Info" CFBundleExecutable 2>/dev/null)"; a=$(lipo -archs "$exe" 2>/dev/null); [ "$a" = "x86_64" ] && echo "Rosetta: $p"; done
-```
+How to read it:
+
+- **Last used** comes from Spotlight and is often empty for apps in daily use. Empty means unknown, not unused.
+- **Usage** counts direct commands and `~/.zshrc` aliases only. It misses keyboard widgets (`navi`), shell hooks (`direnv`), scripts and editors. Look for those before recommending a removal.
+- **`brew outdated --greedy`** can list an app that updated itself past the cask. Compare it with the real version in the `apps` section.
+- **npm major versions** and runtimes: say it is a major jump and let the user decide.
+- **Secrets:** never print `~/.zshenv`, `.env` files or whole config files; grep for the line you need. API keys live there.
 
 ## Step 2 — What the projects actually use
 
-Every recommendation is grounded in this. Use `find -maxdepth 5 -not -path '*/node_modules/*'` under `~/Projects`:
+Every recommendation is grounded in this. The `projects` section covers files, Java levels, .NET targets and Gradle wrappers; check the rest by hand with `find -maxdepth 5 -not -path '*/node_modules/*'` under `~/Projects`:
 
 - Build files and languages: `pom.xml`, `build.gradle`, `*.gradle.kts`, `package.json`, `*.csproj`, `pyproject.toml`, `Cargo.toml`, `composer.json`, `*.sol`, `CMakeLists.txt`, `*.ipynb`, `*.proto`, `Dockerfile`, `Jenkinsfile`, `.gitlab-ci.yml`.
 - Java levels: `JavaLanguageVersion.of(N)`, `sourceCompatibility`, `<java.version>`.
@@ -140,12 +138,20 @@ End with one question naming every action and its target.
 
 - Back up each file to the session scratchpad first.
 - Apply per app, in the order the user closes them.
+- Move files to the Trash with `trash <path>`; the terminal can't list `~/.Trash`.
+- Before removing a formula, run `brew uses --installed <formula>`. `brew uninstall` also removes dependencies nothing else needs: tell the user which ones.
+- After `brew upgrade`, check that each upgraded command still runs. If one is missing, `brew link <formula>` fixes an upgrade that did not link.
+- Casks that install a `.pkg` (Zoom, Teams, Temurin) and the .NET SDK installers ask for a password: hand the commands to the user, to run in their own terminal.
+- To remove a background service: `launchctl bootout gui/$(id -u)/<label>`, then trash its plist and data. Check that its lines in `~/.zprofile` or `~/.zshrc` don't add a `PATH` entry other tools need.
+- Don't run `mo clean` while Homebrew is upgrading: it deletes Homebrew's temporary files. Preview with `mo clean --dry-run`.
 - Verify every change by reading it back: the extension list diff, `disabled_plugins.txt`, `-Xmx` lines, `docker system df`, `dotnet --list-sdks`, `zsh -n ~/.zshrc`.
-- Remind the user that the Trash must be emptied to free the space.
+- Rerun the affected sections of `scan.sh` and confirm no `!!` line is left.
+- Remind the user that the Trash must be emptied to free the space, and that it may hold credentials of removed apps.
 
 ## Step 6 — Back up into this repo
 
 - Run the `sync-configuration` skill for the tracked files: `vscode/settings.json`, `git/Brewfile` (VS Code extensions and casks), `gradle/gradle.properties`, `spicetify/config-xpui.ini`, `shell/zshrc` (keep the per-machine mise/jenv exception).
 - Edit `firefox/user.js` in the repo directly.
 - Record the new targets of untracked apps (JetBrains, DBeaver, Docker, Mattermost, Spotify, .NET) in their `DEV_SETUP.md` sections.
+- Other sessions may be editing this repo. Run `git status` before staging and commit only the changes made here.
 - Don't commit without the user's explicit approval for that commit.
