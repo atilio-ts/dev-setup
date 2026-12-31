@@ -23,7 +23,7 @@ The work is done by the scripts in `scripts/`. They print only what needs attent
 | `installed.py [-a] <root>...` | Read-only. Finds installs that come from those repos and prints `STALE` lines with the fix command, `UNKNOWN` when the repo version can't be read, `ERROR` when a check crashed, and `SKIP` (with `-a`) when the repo declares no version. `-a` also prints `OK` and `LINK`. npm, pip, maven and plugins compare version numbers only. |
 | `pending.sh [-d DAYS] <root>...` | Read-only. Repos with `dirty`, `ahead`, `no-upstream`, `ahead-other`, `local-only`, `no-remote`, `empty`, `stash` or `in-progress`, used by hand (checkout, commit, merge; pulls don't count) in the last DAYS days. |
 
-`lib.sh` holds what the bash scripts share. Roots are folders such as `~/Projects/Github`. Repos are found up to 4 levels deep, nested ones included. Repo names come out as `<root folder>/<path>`.
+`lib.sh` holds what the bash scripts share. Roots are folders such as `~/Projects/Github`. If the user names none or asks for all repos, pass `~/Projects/*/`. Repos are found up to 4 levels deep, nested ones included. Repo names come out as `<root folder>/<path>`.
 
 ## Steps
 
@@ -31,7 +31,7 @@ The work is done by the scripts in `scripts/`. They print only what needs attent
 2. **Pull results.**
    - `UPD` and `SAME`: nothing to do.
    - `NOUP`: the branch has no upstream or the repo has no remote. Report it; never add a remote or push without being asked.
-   - `FAIL`: report the error line. Look into it only if the user asks. For `unreachable (VPN?)`, give one line per server and ask the user to connect, then rerun only those roots.
+   - `FAIL`: report the error line. Look into it only if the user asks. For `unreachable (VPN?)`, give one line per server and ask the user to connect, then rerun only those roots. For `diverged`, check that the remote URL in the line belongs to that repo before proposing a rebase: a project started from a template may still point at the template.
    - `STASH`: tell the user which files clash and the stash commit. Offer to bring the clashing files back from it by hand (`git checkout <stash> -- <file>`, then merge with upstream); a full `stash pop` would clash with the changes already applied. Never drop the stash.
 3. **Installed.** For each `STALE` line, run its fix command, joining them with `;` in one Bash call, then rerun `installed.py <roots>` to confirm. A `link` that is `STALE` only needs its repo pulled; if the repo is on a feature branch, say so instead of switching branches. Report `UNKNOWN` and `ERROR` lines as they are.
 4. **Pending** (only repos used in the last `DAYS` days, 30 by default; the user can name others):

@@ -31,7 +31,7 @@ restore_clashes() {
 }
 
 pull_one() {
-  local d=$1 name=$2 branch used old new out rc remote op ep stash_before stash_after clashes failed
+  local d=$1 name=$2 branch used old new out rc remote op ep stash_before stash_after clashes failed ahead behind url
   branch=$(git -C "$d" rev-parse --abbrev-ref HEAD 2>/dev/null)
   used=$(day "$(last_use "$d")")
   if ! git -C "$d" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
@@ -61,6 +61,11 @@ pull_one() {
       "$old->$new, clash in ${clashes}- local changes in stash ${stash_after:0:10}${failed:+, NOT restored: $failed}"
   elif echo "$out" | grep -q "no such ref was fetched"; then
     printf 'FAIL\t%s\t%s\t%s\t%s\n' "$name" "$branch" "$used" "upstream branch deleted (merged?)"
+  elif [ $rc -ne 0 ] && echo "$out" | grep -qiE 'diverg|not possible to fast-forward'; then
+    read -r ahead behind < <(git -C "$d" rev-list --left-right --count 'HEAD...@{u}')
+    remote=$(git -C "$d" config "branch.$branch.remote")
+    url=$(git -C "$d" remote get-url "$remote" 2>/dev/null | sed -E 's#^([a-z]+://)[^/@]*@#\1#')
+    printf 'FAIL\t%s\t%s\t%s\t%s\n' "$name" "$branch" "$used" "diverged: ahead $ahead, behind $behind of ${url:-$remote}"
   elif [ $rc -ne 0 ]; then
     printf 'FAIL\t%s\t%s\t%s\t%s\n' "$name" "$branch" "$used" \
       "$(echo "$out" | grep -iE 'error|fatal|diverg|not possible|timed out|conflict' | head -1 | cut -c1-120)"
