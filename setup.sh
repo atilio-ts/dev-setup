@@ -82,7 +82,6 @@ clone_repo Github/gstack             https://github.com/garrytan/gstack
 clone_repo Github/humanlayer-skills  https://github.com/humanlayer/skills
 clone_repo Github/pixijs-skills      https://github.com/pixijs/pixijs-skills
 
-clone_repo Personal/agent-file-stash          https://github.com/atilio-ts/agent-file-stash
 clone_repo Personal/claude-skills             https://github.com/atilio-ts/claude-skills
 clone_repo Personal/dev-setup                 https://github.com/atilio-ts/dev-setup
 clone_repo Personal/fullstack-nest-js-starter https://github.com/atilio-ts/fullstack-nestjs-starter
@@ -209,7 +208,7 @@ if command -v omp &>/dev/null; then
   done < <(grep -Ev '^(#|$)' "$REPO/omp/plugins.txt")
   omp plugin list 2>/dev/null | grep -q caveman || npx -y github:JuliusBrussee/caveman -- --only omp || warn "caveman plugin install failed"
   ok "omp config linked from $REPO/omp (AGENTS.md, instructions, commands, own extensions); config.yml and mcp.json copied; plugins installed"
-  warn "Run 'omp login' (anthropic, opencode-go, deepseek), 'omp' then '/token-optimizer enable', and export CONTEXT7_API_KEY. agent-file-stash.ts is written by its own tool ('agent-file-stash init --hooks')"
+  warn "Run 'omp login' (anthropic, opencode-go, deepseek), 'omp' then '/token-optimizer enable', and export CONTEXT7_API_KEY"
 else
   warn "omp not installed (brew install can1357/tap/omp) — skipping omp setup"
 fi
@@ -357,11 +356,6 @@ ok "humanlayer skill linked: show-me"
 # ─── MCP servers (user scope, stored in ~/.claude.json) ───────────────────────
 step "MCP servers"
 if command -v claude &>/dev/null; then
-  /opt/homebrew/bin/npm install -g agent-file-stash 2>/dev/null || true
-  claude mcp remove filestash -s user >/dev/null 2>&1 || true
-  claude mcp add --scope user filestash -e FILESTASH_DIR=.vscode/file-stash -- /opt/homebrew/bin/agent-file-stash serve
-  ok "filestash MCP registered"
-
   claude mcp remove code-review-graph -s user >/dev/null 2>&1 || true
   claude mcp add --scope user code-review-graph -- "$HOME/.local/bin/code-review-graph" serve
   ok "code-review-graph MCP registered"

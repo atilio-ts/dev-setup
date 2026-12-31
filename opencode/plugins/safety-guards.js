@@ -145,7 +145,6 @@ const hasGraph = (root) =>
 
 export const SafetyGuards = async ({ directory, worktree }) => {
   const root = worktree && worktree !== "/" ? worktree : directory
-  const seenReads = new Set()
   const graphUsed = new Set()
   return {
   "tool.execute.before": async (input, output) => {
@@ -157,16 +156,6 @@ export const SafetyGuards = async ({ directory, worktree }) => {
       throw new Error(
         `Bloqueado: este repo tiene code-review-graph. Usa code-review-graph_query_graph_tool / semantic_search_nodes_tool / get_impact_radius_tool en vez de ${input.tool}.`,
       )
-    }
-    const file = input.tool === "read" && output.args?.filePath
-    if (file && existsSync(join(process.env.HOME ?? "", ".file-stash"))) {
-      const key = `${input.sessionID}:${file}`
-      if (!seenReads.has(key)) {
-        seenReads.add(key)
-        throw new Error(
-          `Bloqueado (primer intento): usa filestash_read_file para explorar '${file}'. Si vas a editar este archivo ahora, repite read y continua con edit.`,
-        )
-      }
     }
   },
   "tool.execute.after": async (input, output) => {

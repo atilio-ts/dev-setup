@@ -5,7 +5,7 @@
     "MAX_MCP_OUTPUT_TOKENS": "8192",
     "PONYTAIL_SUBAGENT_MATCHER": "general-purpose|^plan$|^fork$|^claude$|builder",
     "CTX_REPLACE_TRIGGER_BYTES": "16384",
-    "TOKEN_OPTIMIZER_ARCHIVE_EXEMPT_TOOLS": "Bash,mcp__filestash__*,mcp__plugin_context-mode_*",
+    "TOKEN_OPTIMIZER_ARCHIVE_EXEMPT_TOOLS": "Bash,mcp__plugin_context-mode_*",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "attribution": {
@@ -49,10 +49,6 @@
       "mcp__code-review-graph__query_graph_tool",
       "mcp__code-review-graph__semantic_search_nodes_tool",
       "mcp__code-review-graph__traverse_graph_tool",
-      "mcp__filestash__read_file",
-      "mcp__filestash__read_files",
-      "mcp__filestash__stash_clear",
-      "mcp__filestash__stash_status",
       "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
       "mcp__plugin_context-mode_context-mode__ctx_execute",
       "mcp__plugin_context-mode_context-mode__ctx_execute_file",
@@ -301,15 +297,6 @@
             "timeout": 5
           }
         ]
-      },
-      {
-        "matcher": "mcp__filestash__read_files?",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash $HOME/.claude/hooks/file-stash-mark.sh"
-          }
-        ]
       }
     ],
     "PreToolUse": [
@@ -329,16 +316,6 @@
           {
             "type": "command",
             "command": "bash $HOME/.claude/hooks/code-review-graph-guard.sh",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Read",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash $HOME/.claude/hooks/file-stash-guard.sh",
             "timeout": 5
           }
         ]
@@ -380,15 +357,6 @@
             "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
-      },
-      {
-        "matcher": "mcp__(filestash|agent-file-stash)__read_files?",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash $HOME/.claude/hooks/agent-file-stash-subagent-scope.sh"
-          }
-        ]
       }
     ],
     "SessionEnd": [
@@ -425,15 +393,6 @@
           {
             "type": "command",
             "command": "$HOME/.config/iterm2/cc-status"
-          }
-        ]
-      },
-      {
-        "matcher": "clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash $HOME/.claude/hooks/agent-file-stash-reset.sh"
           }
         ]
       }

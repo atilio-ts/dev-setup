@@ -14,13 +14,6 @@ When `.code-review-graph/` or `.vscode/code-review-graph/` exists in a project, 
 - **Review a diff** → `code-review-graph_detect_changes_tool`
 - Never rebuild the graph unless the user explicitly asks. Build with: `code-review-graph build`
 
-## file-stash
-
-- At the start of every session, check status with `filestash_stash_status`.
-- For **read-only** file access (understanding code, exploring), use `filestash_read_file` or `filestash_read_files` — saves tokens across sessions via caching.
-- For files you will **edit**: use file-stash first to understand, then the built-in `read` tool immediately before editing.
-- Never use the built-in `read` tool for pure exploration when file-stash is available.
-
 ## Model routing
 
 Default subagents to a small/fast model unless the task needs multi-file reasoning or architecture decisions.
@@ -28,10 +21,10 @@ Default subagents to a small/fast model unless the task needs multi-file reasoni
 ## Tool priority: reading and search
 
 - File you are about to edit → built-in `read`.
-- File you're only exploring → `filestash_read_file`/`filestash_read_files`.
+- File you're only exploring → built-in `read`; if it is large, `read` with `offset`/`limit` or context-mode `ctx_execute`.
 - Command with large output (logs, tests, builds) → context-mode `ctx_execute`/`ctx_batch_execute`, then `ctx_search` on the indexed output.
 - Plain shell command (git, ls, short output) → `bash`.
 - Question about structure, cross-file relationships, change impact, or a specific symbol → code-review-graph.
 - Neither fits (fuzzy keyword search, unclear location) → the `explore` subagent.
 - Use `rg` and `fd`, never `grep`/`find` (enforced by the safety-guards plugin).
-- The `safety-guards` plugin enforces this: `glob`/`grep` are blocked when the repo has a code-review-graph, and the first `read` of each file is denied once so exploration goes through file-stash (retry to edit).
+- The `safety-guards` plugin enforces this: `glob`/`grep` are blocked when the repo has a code-review-graph.

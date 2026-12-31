@@ -154,16 +154,6 @@ out=$(jq -n '{tool_input:{query:"x"}}' | bash "$dir/pre-websearch.sh")
 out=$(jq -n '{agent_id:"a1",tool_input:{query:"x"}}' | bash "$dir/pre-websearch.sh")
 [ -z "$out" ] || { echo "FAIL (pre-websearch.sh): subagent should pass"; fail=1; }
 
-# file-stash-guard.sh: never denies, reminds once per path
-if [ -d "$HOME/.file-stash" ]; then
-  sid="test-fs-$$"; f="$HOME/.claude/settings.json"
-  fs() { jq -n --arg p "$1" --arg s "$sid" '{tool_name:"Read",session_id:$s,tool_input:{file_path:$p}}' | bash "$dir/file-stash-guard.sh"; }
-  out=$(fs "$f"); code=$?
-  { [ "$code" -eq 0 ] && [ -n "$out" ]; } || { echo "FAIL (file-stash-guard.sh): first read should pass with a reminder"; fail=1; }
-  out=$(fs "$f"); code=$?
-  { [ "$code" -eq 0 ] && [ -z "$out" ]; } || { echo "FAIL (file-stash-guard.sh): second read should pass silently"; fail=1; }
-  rm -f "/tmp/claude-filestash-guard-$sid.txt"
-fi
 rm -rf "$tmp"
 
 [ "$fail" -eq 0 ] && echo "todas las pruebas pasaron"

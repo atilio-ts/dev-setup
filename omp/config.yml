@@ -84,10 +84,6 @@ statusLine:
 tools:
   approvalMode: write
   approval:
-    mcp__filestash_read_file: allow
-    mcp__filestash_read_files: allow
-    mcp__filestash_stash_status: allow
-    mcp__filestash_stash_clear: allow
     mcp__context7_resolve_library_id: allow
     mcp__context7_query_docs: allow
     mcp__code_review_graph_get_architecture_overview_tool: allow

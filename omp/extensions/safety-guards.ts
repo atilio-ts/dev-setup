@@ -179,7 +179,6 @@ function checkGraphFirst(cmd: string, root: string) {
 }
 
 export default function safetyGuards(pi: any) {
-  const seenReads = new Set<string>()
   const editedPaths = new Map<string, string[]>()
   let graphUsed = false
 
@@ -217,18 +216,6 @@ export default function safetyGuards(pi: any) {
       return {
         block: true,
         reason: `Bloqueado: este repo tiene code-review-graph. Usa mcp__code_review_graph_query_graph_tool / semantic_search_nodes_tool / get_impact_radius_tool en vez de ${event.toolName}.`,
-      }
-    }
-    if (event.toolName === "read" && typeof input.path === "string") {
-      const abs = (input.path.startsWith("~") ? input.path.replace("~", home) : input.path).replace(/(?::[^/:]*)+$/, "")
-      if (!input.path.includes("://") && existsSync(join(home, ".file-stash"))) {
-        if (!seenReads.has(abs)) {
-          seenReads.add(abs)
-          return {
-            block: true,
-            reason: `Bloqueado (primer intento): usa mcp__filestash_read_file para explorar '${input.path}'. Si vas a editar este archivo ahora, repite read y continua con edit.`,
-          }
-        }
       }
     }
     if (event.toolName === "edit" || event.toolName === "write") {

@@ -4,16 +4,6 @@
     "~/.config/opencode/rules/*.md"
   ],
   "mcp": {
-    "filestash": {
-      "type": "local",
-      "command": [
-        "agent-file-stash",
-        "serve"
-      ],
-      "environment": {
-        "FILESTASH_DIR": ".vscode/file-stash"
-      }
-    },
     "code-review-graph": {
       "type": "local",
       "command": [
@@ -124,7 +114,6 @@
     },
     "webfetch": "allow",
     "websearch": "ask",
-    "filestash_*": "allow",
     "context7_*": "allow",
     "ctx_batch_execute": "allow",
     "ctx_execute": "allow",

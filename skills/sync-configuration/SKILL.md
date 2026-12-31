@@ -175,7 +175,7 @@ omp plugin list 2>&1 | head -20   # compare with omp/plugins.txt
 
 > `omp/AGENTS.md` is a manual port of `claude/CLAUDE.md`. When either changes, run `diff "$REPO/claude/CLAUDE.md" "$REPO/omp/AGENTS.md"` and port the global rules by hand — never copy one over the other (tool names differ: `mcp__x__y` vs `mcp__x_y`, and omp has no `.claude` paths).
 >
-> Never copy `agent.db*`, `history.db*`, `models.db*`, `skill-descriptions.db*`, `config.yml.bak*`, `config.yml.lock`, `.env`, `sessions/`, `cache/`, `memories/` or the `*.pre-dev-setup` backups. `agent-file-stash.ts` belongs to its own tool. A plugin that self-registers in `mcp.json` shows up as a `[DIFF]`: review it, then copy.
+> Never copy `agent.db*`, `history.db*`, `models.db*`, `skill-descriptions.db*`, `config.yml.bak*`, `config.yml.lock`, `.env`, `sessions/`, `cache/`, `memories/` or the `*.pre-dev-setup` backups. A plugin that self-registers in `mcp.json` shows up as a `[DIFF]`: review it, then copy.
 
 Memories (`~/Projects/claude-memories`, private, local only — never copy it into this repo): run `./sync.sh` there to mirror `~/.claude/projects/*/memory` and `~/.omp/agent/memories`, and commit it separately only when the user authorizes it.
 
