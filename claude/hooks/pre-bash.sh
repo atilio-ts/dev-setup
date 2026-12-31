@@ -6,129 +6,95 @@ cmd=$(echo "$input" | jq -r '.tool_input.command // empty')
 source "$(dirname "$0")/strip-quoted.sh"
 check=$(strip_quoted "$cmd" | sed -E 's/(&&|\|\||;)/\n/g')
 
+# git with any global options before the subcommand (git -C dir push ...)
+GIT='git( +(-[Cc]|--git-dir|--work-tree|--namespace|--exec-path|--config-env) +[^ ]+| +--?[a-zA-Z][^ ]*)* +'
+RM='(^|[ /(`])rm'
+RECURSIVE='(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)'
+FORCE='(-[a-zA-Z]*f[a-zA-Z]*|--force)'
+SUDO='sudo( +-[a-zA-Z]+( +[^ -][^ ]*)?)* +'
+SYSTEM_DIR='/(etc|usr|bin|sbin)/'
+
+# unstaging (restore --staged) and git rm are recoverable: rename them so no pattern below matches
+check=$(sed -E -e '/restore( [^|]*)? (--staged|-[a-zA-Z]*S)/{/ (--worktree|-[a-zA-Z]*W)/!s/restore/unstage/;}' \
+  -e "s/(${GIT})rm /\1untrack /" <<< "$check")
+
 destructive_patterns=(
   # git — force / rewrite history
-  "git reset --hard"
-  "git push --force"
-  "git push -f "
-  "git push -f$"
-  "git push.*--force-with-lease"
-  "git rebase( .*)? (-i|--interactive)( |$)"
-  "git rebase.*--onto"
-  "git filter-branch"
-  "git filter-repo"
-  "git commit.*--amend"
-  "git reflog.*delete"
-  "git reflog.*expire"
+  "${GIT}reset( [^|]*)? --(hard|merge|keep)"
+  "${GIT}push( [^|]*)? (--force|--mirror|-[a-zA-Z]*f[a-zA-Z]*( |$))"
+  "${GIT}push( [^|]*)?[ :]\+[^ ]"
+  "${GIT}rebase( [^|]*)? (-i|--interactive)( |$)"
+  "${GIT}rebase( [^|]*)? --onto"
+  "${GIT}filter-(branch|repo)"
+  "${GIT}commit[^|]*--amend"
+  "${GIT}reflog[^|]*(delete|expire)"
 
-  # git — discard working tree / index
-  "git clean -f"
-  "git clean -fd"
-  "git clean -fx"
-  "git checkout \."
-  "git restore \."
-  "git checkout( .*)? -- "
+  # git — discard working tree / index / stash
+  "${GIT}clean( [^|]*)? (-[a-zA-Z]*f|--force)"
+  "${GIT}(checkout|restore)( [^|]*)? \.( |/|$)"
+  "${GIT}checkout( [^|]*)? -- "
+  "${GIT}stash +(drop|clear)"
+  "${GIT}(checkout|switch)( [^|]*)? (-[a-zA-Z]*f[a-zA-Z]*|--force|--discard-changes)( |$)"
+  "${GIT}worktree +remove( [^|]*)? (-f|--force)( |$)"
+  "${GIT}gc( [^|]*)? --prune=(now|all)"
 
   # git — delete branches / tags / remotes
-  "git branch -D"
-  "git branch -d"
-  "git tag -d"
-  "git push.*:refs/tags/"
-  "git push.*--delete"
-  "git push.*--prune"
-  "git remote.*remove"
-  "git remote.*rm"
+  "${GIT}branch( [^|]*)? (-[a-zA-Z]*[dDMf][a-zA-Z]*|--delete|--force)( |$)"
+  "${GIT}update-ref( [^|]*)? (-d|--delete)( |$)"
+  "${GIT}tag( [^|]*)? (-d|--delete)( |$)"
+  "${GIT}push( [^|]*)? (--delete|--prune|-d)( |$)"
+  "${GIT}push( [^|]*)? :[^ ]"
+  "${GIT}push[^|]*:refs/tags/"
+  "${GIT}remote( [^|]*)? (remove|rm)( |$)"
 
   # git — config tampering
-  "git config.*--global"
-  "git config.*--system"
+  "${GIT}config[^|]*--(global|system)"
 
   # filesystem — recursive delete
-  "rm -rf /"
-  "rm -rf \*"
-  "rm -rf \$"
-  "rm -rf ~"
-  "rm -rf \."
-  "rm -fr "
+  "${RM}( [^|]*)? ${RECURSIVE}( [^|]*)? ${FORCE}( |$)"
+  "${RM}( [^|]*)? ${FORCE}( [^|]*)? ${RECURSIVE}( |$)"
+  "${RM}( [^|]*)? -[a-zA-Z]*([rR][a-zA-Z]*f|f[a-zA-Z]*[rR])"
   "rmdir.*--ignore-fail"
 
-  # filesystem — dangerous overwrites
-  "dd if="
-  "dd of="
-  "> /etc/"
-  "> /usr/"
-  "> /bin/"
-  "> /sbin/"
-
-  # filesystem — permission escalation
-  "chmod -R 777"
-  "chmod 777"
-  "chown -R root"
-  "chown root"
-  "sudo chmod"
-  "sudo chown"
-
-  # database — destructive DDL / DML
-  "DROP TABLE"
-  "DROP DATABASE"
-  "DROP SCHEMA"
-  "TRUNCATE TABLE"
-  "TRUNCATE "
-  "DELETE FROM.*WHERE.*1=1"
-  "DELETE FROM.*WHERE.*true"
-
-  # process — kill system processes
-  "kill -9"
-  "kill -KILL"
-  "pkill"
-  "killall"
-
-  # package publishing — accidental releases
-  "npm publish"
-  "pip publish"
-  "twine upload"
-  "cargo publish"
-  "gem push"
+  # filesystem — dangerous overwrites, permissions, secure delete, format
+  "dd (if|of)="
+  "> *${SYSTEM_DIR}"
+  "tee( +-a)? +${SYSTEM_DIR}"
+  "chmod( .*)? (0?777|a\+rwx)( |$)"
+  "chown (-R )?root"
+  "shred |wipe |mkfs[. ]|truncate( .*)? (-s|--size)"
 
   # privilege escalation
-  "sudo su"
-  "sudo -i"
-  "sudo bash"
-  "sudo sh"
-  "sudo rm"
+  "${SUDO}(chmod|chown|su|bash|zsh|sh|rm)( |$)"
+  "sudo( .*)? -(i|s)( |$)"
 
-  # filesystem — secure delete / format
-  "shred "
-  "wipe "
-  "mkfs\."
-  "mkfs "
-  "truncate -s"
+  # database — destructive DDL / DML
+  "DROP (TABLE|DATABASE|SCHEMA)"
+  "TRUNCATE "
+  "DELETE FROM.*WHERE.*(1=1|true)"
+  "(psql|mysql).*(DROP|TRUNCATE)"
+  "sqlite3.*(DROP|DELETE FROM)"
+
+  # process — kill system processes
+  "kill -(s +)?(9|(SIG)?KILL)|pkill|killall"
+
+  # package publishing — accidental releases
+  "(npm|pnpm|yarn|pip|cargo)( +npm)? +publish|twine upload|gem push"
 
   # arbitrary code from network
-  "curl.*\| *sh"
-  "curl.*\| *bash"
-  "wget.*\| *sh"
-  "wget.*\| *bash"
-
-  # database CLIs with destructive statements
-  "psql.*DROP"
-  "psql.*TRUNCATE"
-  "mysql.*DROP"
-  "mysql.*TRUNCATE"
-  "sqlite3.*DROP"
-  "sqlite3.*DELETE FROM"
+  "(curl|wget).*\| *(sudo +)?([^ |]*/)?(ba|z|da|k)?sh([^[:alnum:]]|$)"
+  "(ba|z|da|k)?sh +<\((curl|wget)"
 )
 
-for pattern in "${destructive_patterns[@]}"; do
-  if echo "$check" | grep -qE "$pattern"; then
-    echo "Destructive command blocked: $cmd" >&2
-    exit 2
-  fi
-done
+destructive=$(IFS='|'; echo "${destructive_patterns[*]}")
+if grep -qE -e "$destructive" <<< "$check"; then
+  echo "Destructive command blocked: $cmd" >&2
+  exit 2
+fi
 
 # curl/wget piped into python or node runs downloaded code, unless the interpreter gets -c/-m/-e
 interp='(curl|wget).*\| *((sudo|env) +)?([^ |;&]*/)?(python3?|node)'
-while IFS= read -r line; do
+while [[ "$check" == *curl* || "$check" == *wget* ]] && IFS= read -r line; do
   if echo "$line" | grep -qE "${interp}([^[:alnum:].]|$)" && ! echo "$line" | grep -qE "${interp} +-[cme]([^[:alnum:]]|$)"; then
     echo "Destructive command blocked: $cmd" >&2
     exit 2
@@ -137,17 +103,18 @@ done <<< "$check"
 
 sensitive=$(printf '%s' "$cmd" | perl -0777 -ne '
   s/<<-?\s*(["\x27]?)(\w+)\1([^\n]*)\n.*?\n[ \t]*\2[ \t]*(?:\n|\z)/$3\n/gs;
+  s/\bjq( -[a-zA-Z]+)* (["\x27])\s*\.mcpServers\s*\|\s*keys\s*\2 +(~|\$HOME)\/\.claude\.json(?=\s|$)//g;
   s/(["\x27])((?:(?!\1).)*)\1/$2 =~ m{[\\|()\[\]{}^+?]} ? q("") : $&/ge;
   for my $seg (split /&&|\|\||;|\||\n/) {
     $seg =~ s/^\s+//;
     my @w = split /\s+/, $seg;
     shift @w while @w && $w[0] =~ /^(sudo|rtk|proxy)$/;
-    next unless @w && $w[0] =~ /^(cat|less|more|head|tail|bat|nl|tac|xxd|od|strings|base64|cp|mv|scp|rg|awk|sed|source|\.|read)$/;
+    next unless @w && $w[0] =~ /^(cat|less|more|head|tail|bat|nl|tac|xxd|od|strings|base64|cp|mv|scp|rg|grep|jq|cut|sort|uniq|tr|paste|column|diff|python3?|node|perl|ruby|awk|sed|source|\.|read)$/;
     for my $a (@w[1..$#w]) {
       (my $p = $a) =~ s/^["\x27]|["\x27]$//g;
       $p =~ s/^~/$ENV{HOME}/;
       $p =~ s/:[^\/:]*$//;
-      if ($p =~ m{\.env(\.(?!example$)[^/]*)?$|\.pem$|\.key$|(^|/)\.ssh(/|$)|(^|/)\.aws(/|$)}) { print "1"; exit }
+      if ($p =~ m{(?<!process)(?<!meta)\.env(\.(?!(?:example|sample|template|dist|md)$)[^/]*)?$|\.pem$|\.key$|(^|/)\.ssh(/|$)|(^|/)\.aws(/|$)|(^|/)\.(netrc|git-credentials|claude\.json|credentials\.json)$|^\Q$ENV{HOME}\E/\.npmrc$|/\.config/gh/hosts\.yml$|/\.docker/config\.json$|/\.kube/config$}) { print "1"; exit }
     }
   }')
 if [ -n "$sensitive" ]; then

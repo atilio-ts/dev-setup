@@ -265,7 +265,7 @@ echo "=== Java ===" && java -version 2>&1 | head -1
 echo "=== Python ===" && python3 --version
 echo "=== mise runtimes ===" && mise list
 echo "=== pipx ===" && pipx list
-echo "=== MCPs ===" && cat ~/.claude.json 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(list(d.get('mcpServers',{}).keys()))"
+echo "=== MCPs ===" && jq -c '.mcpServers | keys' ~/.claude.json 2>/dev/null || echo "no MCP config"
 ```
 
 Present a final summary: what's configured, what still needs manual attention.
