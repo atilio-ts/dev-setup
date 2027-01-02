@@ -65,6 +65,8 @@ See [DEV_SETUP.md](DEV_SETUP.md) for the full setup guide.
 │   ├── llm-council/          # Claude skill: 5-advisor council with peer review and a final verdict
 │   ├── update-repos/         # Claude skill: pull every repo of a folder, check installs, list what to push
 │   │   └── scripts/           # run.sh, pull-all.sh, installed.py, pending.sh, lib.sh
+│   ├── security-check/       # Skill: periodic security check, shows what is new since the last one
+│   │   └── scripts/           # check.sh
 │   └── sync-configuration/   # Claude skill: sync live machine config → this repo
 │       └── SKILL.md           # project-scoped — discovered from cwd, not symlinked
 └── spicetify/

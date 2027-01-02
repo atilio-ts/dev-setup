@@ -1448,6 +1448,7 @@ If a tool is not installed, its hook is a no-op.
 - `optimize-setup` — scans every app (editors, IDEs, DBeaver, Docker, Firefox, Spotify, chat apps, SDKs, caches) against what the projects use with `scripts/scan.sh` (versions, breakage, leftovers, usage), updates and cleans up after approval and backs the result up here
 - `llm-council` — 5-advisor council with peer review and chairman verdict (from tenfoldmarc/llm-council-skill)
 - `update-repos` — pulls every repo under the given folders, checks that what is installed from them is current, and lists what is left to commit or push. The work runs in `scripts/` (`run.sh`, `pull-all.sh`, `installed.py`, `pending.sh`, `lib.sh`), so its cost doesn't grow with the number of repos. Example: `skills/update-repos/scripts/run.sh ~/Projects/Github`
+- `security-check` — checks system protections, antivirus, proxies, sharing, credential permissions, backups and startup programs with `scripts/check.sh` (read-only), and lists what is new since the last accepted run. The baseline stays on the machine, in `~/.local/state/security-check/`. Run it about once a month
 
 No dev-setup skill is ever installed globally (not in `~/.claude/skills`, not in omp's `skills.customDirectories`): each global skill adds its description to every session.
 
@@ -1494,7 +1495,7 @@ npx -y skills remove -g -y -s <name>
 
 To patch another skill, add `<skill>.description` with the new text on one line. Skills with a multi-line (`>`/`|`) description are rejected.
 
-> `sync-configuration`, `install-dev-setup`, `optimize-setup`, `llm-council` and `update-repos` are not linked into `~/.claude/skills`: `setup.sh` links them into the repo's own `.claude/skills/` and `.omp/skills/` (both excluded locally), so Claude Code and omp only see them while working inside this repo.
+> `sync-configuration`, `install-dev-setup`, `optimize-setup`, `llm-council`, `update-repos` and `security-check` are not linked into `~/.claude/skills`: `setup.sh` links them into the repo's own `.claude/skills/` and `.omp/skills/` (both excluded locally), so Claude Code and omp only see them while working inside this repo.
 
 > The marketplace and enabledPlugins entries are already in `settings.json` — they will be applied when the file is copied.
 
